@@ -1,6 +1,6 @@
 {
   "_description": "Stationary target (gs=0), ownship east at 45 kt. Target track is reported as 0 by the simulator — but physically it isn't moving. Useful to check what the bridge does with non-moving traffic: symbol orientation is misleading (points north), position drifts west on heading-up radar as ownship flies past. This is the case that would benefit from the future 'unknown track → circle' fallback.",
-  "own":   { "lat": 51.24, "lon": 5.358, "alt": 250, "gs": 45, "track": 90 },
+  "own":   { "lat": 44.7051, "lon": 6.6163, "alt": 250, "gs": 45, "track": 90 },
   "duration_s": 30,
   "rate_hz": 1.0,
   "targets": [

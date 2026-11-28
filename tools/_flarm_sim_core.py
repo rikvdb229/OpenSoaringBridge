@@ -167,8 +167,8 @@ def load_scenario(path) -> Scenario:
             turn_rate_deg_s=float(t.get("turn", 0.0)),
         ))
     return Scenario(
-        lat=float(own.get("lat", 51.24)),
-        lon=float(own.get("lon", 5.358)),
+        lat=float(own.get("lat", 44.7051)),
+        lon=float(own.get("lon", 6.6163)),
         alt_m=float(own.get("alt", 250.0)),
         gs_kt=float(own.get("gs", 45.0)),
         track_deg=float(own.get("track", 90.0)),

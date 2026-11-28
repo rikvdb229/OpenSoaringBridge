@@ -49,10 +49,10 @@ TEST(NavMath, DistanceOneDegLat) {
     EXPECT_NEAR(distance_nm(50.0, 4.0, 51.0, 4.0), 60.0, 0.5);
 }
 
-TEST(NavMath, DistanceFlandersExample) {
-    // Mock GPS location from the BLE emulator (51.24, 5.358) to a target
+TEST(NavMath, DistanceAlpsExample) {
+    // Mock GPS location from the BLE emulator (44.7051, 6.6163) to a target
     // 10 km NE (~5.4 nm). Verify via independent calc: 10 km = 5.3996 nm.
-    const double d = distance_nm(51.2400, 5.3580, 51.2990, 5.4697);  // ~10 km NE
+    const double d = distance_nm(44.7051, 6.6163, 44.7687, 6.7055);  // ~10 km NE
     EXPECT_NEAR(d, 5.4, 0.1);
 }
 
@@ -149,7 +149,7 @@ TEST(TargetStore, SetGetRoundTrip) {
 TEST(Gprmb, OldPositionGivesTheVoidSentence) {
     NavTarget t{};
     t.active = true; t.lat_deg = 51.3972; t.lon_deg = 4.9683; t.name = "WEELDE";
-    auto s = fix_at(51.2369, 5.3578);
+    auto s = fix_at(44.6990, 6.6150);
     s.last_gpgga_us = 100'000'000;
 
     auto fresh = build_gprmb(drop_stale_fix(s, 102'000'000), t, /*force_void=*/true);
@@ -163,7 +163,7 @@ TEST(Gprmb, OldPositionGivesTheVoidSentence) {
 TEST(Gprmb, NoPositionEverGivesTheVoidSentence) {
     NavTarget t{};
     t.active = true; t.lat_deg = 51.0; t.lon_deg = 5.0;
-    auto s = fix_at(51.2369, 5.3578);
+    auto s = fix_at(44.6990, 6.6150);
     s.last_gpgga_us = 0;
     auto out = build_gprmb(drop_stale_fix(s, 50'000'000), t, /*force_void=*/true);
     EXPECT_NE(out.find("$GPRMB,V,"), std::string::npos);

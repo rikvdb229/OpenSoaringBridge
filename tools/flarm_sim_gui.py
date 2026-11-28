@@ -104,8 +104,8 @@ class SimState:
     def __init__(self) -> None:
         self._lock = threading.RLock()
         # Ownship
-        self.lat = 51.24
-        self.lon = 5.358
+        self.lat = 44.7051
+        self.lon = 6.6163
         self.alt_m = 250.0
         self.gs_kt = 45.0
         self.track_deg = 90.0
@@ -740,8 +740,8 @@ class App(tk.Tk):
         f.pack(side="top", fill="x", pady=(0, 10))
         f.columnconfigure(1, weight=1)
 
-        self.lat_var = tk.DoubleVar(value=51.24)
-        self.lon_var = tk.DoubleVar(value=5.358)
+        self.lat_var = tk.DoubleVar(value=44.7051)
+        self.lon_var = tk.DoubleVar(value=6.6163)
         self.alt_var = tk.DoubleVar(value=250.0)
         # Seed in the currently-displayed unit. State always stores knots.
         self.gs_var = tk.DoubleVar(

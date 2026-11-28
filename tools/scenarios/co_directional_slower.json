@@ -1,6 +1,6 @@
 {
   "_description": "Co-directional, slower target. Both fly east; target at 25 kt, ownship at 45 kt. Symbol should point UP on heading-up radar (track == own track), but the position should drift DOWN (rearward) over ~30 s as ownship overtakes. This is correct relative-motion physics, not a bug.",
-  "own":   { "lat": 51.24, "lon": 5.358, "alt": 250, "gs": 45, "track": 90 },
+  "own":   { "lat": 44.7051, "lon": 6.6163, "alt": 250, "gs": 45, "track": 90 },
   "duration_s": 30,
   "rate_hz": 1.0,
   "targets": [

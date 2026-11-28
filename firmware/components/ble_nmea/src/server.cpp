@@ -307,9 +307,9 @@ void mock_nmea_task(void* /*arg*/) {
     // Minimal synthetic stream: a GPS-fixed location drifting slowly over time,
     // plus a quiet PFLAU. Enough to get SeeYou Navigator to show a fix on
     // the map and exercise the BLE notify path without a real FLARM wired.
-    // Coordinates: arbitrary point in Belgian Flanders.
-    const double base_lat = 51.2400;
-    const double base_lon =  5.3580;
+    // Coordinates: the portal's demo position in the French Alps.
+    const double base_lat = 44.7051;
+    const double base_lon =  6.6163;
     int    tick = 0;
     char   line[128];
     while (true) {

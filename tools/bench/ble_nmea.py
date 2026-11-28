@@ -27,7 +27,7 @@ def status():
 
 
 def rmb_line():
-    body = 'GPRMB,A,0.12,L,,TESTWP,5114.000,N,00521.000,E,1.5,270.0,0.0,V,A'
+    body = 'GPRMB,A,0.12,L,,TESTWP,4442.300,N,00636.980,E,1.5,270.0,0.0,V,A'
     x = 0
     for ch in body.encode():
         x ^= ch

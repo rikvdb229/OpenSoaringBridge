@@ -17,7 +17,7 @@ something to display.
 
 Usage:
     python tools\\flarm_sim.py -p COM7
-    python tools\\flarm_sim.py -p COM7 --lat 51.24 --lon 5.358 --gs 60 --track 270
+    python tools\\flarm_sim.py -p COM7 --lat 44.7051 --lon 6.6163 --gs 60 --track 270
     python tools\\flarm_sim.py -p COM7 --traffic
     python tools\\flarm_sim.py -p COM7 --scenario tools/scenarios/co_directional_slower.json
     python tools\\flarm_sim.py -p COM7 --scenario foo.json --duration 30
@@ -25,7 +25,7 @@ Usage:
 Scenario format (JSON, all fields optional unless noted):
 
     {
-      "own":   { "lat": 51.24, "lon": 5.358, "alt": 250, "gs": 45, "track": 90 },
+      "own":   { "lat": 44.7051, "lon": 6.6163, "alt": 250, "gs": 45, "track": 90 },
       "duration_s": 30,
       "rate_hz": 1.0,
       "targets": [
@@ -74,8 +74,8 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("-p", "--port", required=True)
     p.add_argument("-b", "--baud", type=int, default=19200)
-    p.add_argument("--lat", type=float, default=51.24)
-    p.add_argument("--lon", type=float, default=5.358)
+    p.add_argument("--lat", type=float, default=44.7051)
+    p.add_argument("--lon", type=float, default=6.6163)
     p.add_argument("--alt", type=float, default=250.0, help="metres")
     p.add_argument("--gs", type=float, default=None,
                    help="Ground speed in --gs-unit (default: 83 km/h ≈ 45 kt)")

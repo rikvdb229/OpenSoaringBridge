@@ -166,8 +166,9 @@ std::array<std::string, kDummySentencesPerTick> dummy_sentences(std::uint32_t ti
                   static_cast<unsigned>(day_s / 60U % 60U),
                   static_cast<unsigned>(day_s % 60U));
 
-    // Parked in Belgian Flanders, same spot as the ble_nmea mock generator.
-    constexpr char kPos[] = "5114.4000,N,00521.4800,E";
+    // Parked at the portal's demo position in the French Alps (44.7051 N,
+    // 6.6163 E), the same spot as the ble_nmea mock generator.
+    constexpr char kPos[] = "4442.3060,N,00636.9780,E";
     char gga[96];
     char rmc[96];
     std::snprintf(gga, sizeof(gga), "$GPGGA,%s,%s,1,08,0.9,50.0,M,47.0,M,,", hms, kPos);
