@@ -193,9 +193,15 @@ esp_err_t HttpApi::firmware_upload_handler(httpd_req_t* req) {
 
             err = esp_ota_end(handle);
             if (err != ESP_OK) {
-                // Most common cause: invalid image (magic word / secure-boot fail).
-                char msg[96];
-                std::snprintf(msg, sizeof(msg), "ota_end err=0x%x (invalid image)", err);
+                // ESP_ERR_OTA_VALIDATE_FAILED: a damaged file, or (since signed
+                // updates, sdkconfig.defaults) one not signed with the key of
+                // the running firmware. Bench 2026-11-28: unsigned and
+                // wrongly signed files both end here.
+                char msg[128];
+                std::snprintf(msg, sizeof(msg), "%s (ota_end err=0x%x)",
+                              err == ESP_ERR_OTA_VALIDATE_FAILED
+                                  ? "File refused: damaged, or not signed with this unit's release key"
+                                  : "File refused: not a valid firmware image", err);
                 send_json_error(areq, "400 Bad Request", msg);
                 return;
             }
