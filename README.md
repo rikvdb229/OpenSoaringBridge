@@ -145,14 +145,13 @@ Unit tests that run on a PC are in `firmware/host_tests/` and build with plain C
 This is open hardware and open firmware: anyone can build the board from the files in [EDA/](EDA/) and flash the firmware from [firmware/](firmware/). If it saved you time, or you would like to back further development:
 
 - ☕ **[Buy Me a Coffee](https://buymeacoffee.com/rikvdb)**: one-time thanks, any amount
-- 🛒 **Pre-built, tested units** for fellow pilots may be available in small batches: ask in [Discussions](../../discussions) or by email
 
-Buying a unit gets you nothing the open files don't: you pay for assembly, testing and the time saved. The repository is the canonical source either way.
+**Units are not sold.** The bridge is a radio device and has no CE marking, so it is not offered for sale. To get one, build it from this repository: JLCPCB assembles the board from the files in [EDA/](EDA/), the enclosure prints from [enclosure/print/](enclosure/print/), and help with the build is in [Discussions](../../discussions).
 
 ## Questions & Contact
 
 - 🐛 **Bug or technical problem** → [open an issue](../../issues/new)
-- 💬 **Question, build help, or interested in a unit** → [GitHub Discussions](../../discussions)
+- 💬 **Question or build help** → [GitHub Discussions](../../discussions)
 - ✉️ **Private / direct** → [flarm@rvdb.dev](mailto:flarm@rvdb.dev)
 
 ## License
