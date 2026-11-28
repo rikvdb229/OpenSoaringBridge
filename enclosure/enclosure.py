@@ -98,9 +98,10 @@ SEAT_LAYER = 0.2                            # = the slicer's layer height
 M2_INSERT_D, M2_INSERT_DEPTH = 2.9, 4.3     # 1 mm of room under the screw tip
 STANDOFF_D = 5.8                            # 1.45 mm wall round the insert (J1 limits it)
 # Lid pillar below the seat. It was Ø4.4 everywhere (1.0 mm wall) and one snapped when a screw
-# was forced. P1, J_SD1 and USB1 leave room for Ø5.8, so those three are straight Ø5.8 from
-# the PCB to the top. At J1 the jack is 2.7 mm from the screw axis below Z 7: Ø4.8 there.
-PILLAR_D = 5.8
+# was forced. P1, J_SD1 and USB1 leave room for Ø6.0, so those three are straight Ø6.0 from
+# the PCB to the top, merged 0.1 mm into the side wall. (Ø5.8 would touch the wall exactly,
+# which makes an invalid mesh.) At J1 the jack is 2.7 mm from the screw axis below Z 7: Ø4.8.
+PILLAR_D = 6.0
 PILLAR_D_J1 = round(4.8 - 2 * FUZZ, 2)      # 0.27 mm from J1, also at the worst of the fuzz
 # Blind hole with a 0.7 mm cap under the PCB, so a screw that is too long stops on plastic and
 # cannot press on the board. M3x8 leaves 4 mm of ear under its head -> 4.0 mm in, 0.7 mm spare.
@@ -217,8 +218,10 @@ def body():
 
     for i, (x, y) in enumerate(MOUNT_HOLES):
         part += vcyl(x, y, STANDOFF_D, Z_FLOOR_TOP - 0.1, 0.0)
-        part += vcyl(x, y, PILLAR_D_J1 if i == 0 else PILLAR_D, Z_SPLIT, Z_CEIL + 0.1)
-        part += vcyl(x, y, PILLAR_HEAD_D, M2_SEAT_Z - 1.0, Z_CEIL + 0.1)
+        d = PILLAR_D_J1 if i == 0 else PILLAR_D
+        part += vcyl(x, y, d, Z_SPLIT, Z_CEIL + 0.1)
+        if d < PILLAR_HEAD_D:   # a second cylinder of the same diameter makes an invalid mesh
+            part += vcyl(x, y, PILLAR_HEAD_D, M2_SEAT_Z - 1.0, Z_CEIL + 0.1)
     for x, y in EAR_INSERTS:
         part += vcyl(x, y, EAR_BOSS_D, Z_FLOOR_TOP - 0.1, EAR_BOSS_TOP)
 

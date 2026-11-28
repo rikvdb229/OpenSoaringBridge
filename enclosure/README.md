@@ -48,14 +48,17 @@ The material is **ASA**, light-coloured, on a Bambu P1S with the stock nozzle.
 - **Not carbon-filled** (PA6-CF, PA12-CF, PETG-CF). Carbon fibre is conductive: it absorbs 2.4 GHz, detunes the antenna a few mm away, and makes the walls slightly conductive next to 12 V. Glass-filled nylon is fine for RF but needs a hardened nozzle.
 - Not PETG: it softens at 70–80 °C, too low for a cockpit in the sun.
 - Print the base floor-down and the lid top-down, so neither needs supports inside. Keep the door closed and the chamber warm against warping; a brim helps at the corners.
-- `out/enclosure_plate.3mf` holds the base and the lid, already in print orientation (lid top-down). `out/ears_plate.3mf` holds the two optional ears, counterbore-up. Both are geometry only: pick the printer, ASA and the settings in Bambu Studio.
+- `out/enclosure_plate.3mf` holds the base and the lid, already in print orientation (lid top-down). `out/lid_plate.3mf` holds the lid alone, for a new lid on a base you already have. `out/ears_plate.3mf` holds the two optional ears, counterbore-up. All are geometry only: pick the printer, ASA and the settings in Bambu Studio.
 - `python bambu_plates.py` turns those into ready Bambu Studio projects in `out/bambu/`, with the printer (P1S 0.4), Bambu ASA, the Textured PEI plate and the print settings already set. The settings are "0.20mm Standard" plus the changes listed in `PROCESS` in that script: 4 walls, Arachne, a narrower and slower first layer, more elephant-foot compensation and a slower bridge, all for the text in the lid top, plus a 5 mm outer brim against warping. It runs Bambu Studio's command-line slicer, so Bambu Studio must be installed in `C:\Program Files\Bambu Studio`.
 - Before the full print, print `out/test_corner.3mf`: the corner at J1 with one standoff, one floor boss, one lid pillar and a piece of ear. Set the real inserts and drive both screws (see "Hardware" for adjusting the holes).
 
-## Fuzzy skin (test box)
+## Fuzzy skin (optional)
 
-A variant whose sides are fuzzy-skinned, to look like the textured plate that the lid top and
-the floor print on. It is a test: the smooth box above is still the default.
+An extra for those who want it: the same box with fuzzy-skinned sides, to look like the
+textured plate that the lid top and the floor print on. The smooth box above is the default.
+`print/enclosure_plate_fuzzy.3mf` is the ready Bambu Studio project (P1S 0.4, Bambu ASA,
+Textured PEI), already sliced. The fuzz settings are inside the project, so print that file
+rather than adding fuzzy skin to the plain plate by hand.
 
 ```powershell
 .venv\Scripts\python enclosure.py --fuzzy     # out/fuzzy/: base, lid, plate, fuzzy_ranges.json
@@ -81,7 +84,7 @@ the floor print on. It is a test: the smooth box above is still the default.
   faces nobody sees: a wall cut by an opening becomes one contour with its inside face, and
   the base rim, the standoffs and the pillars are separate islands. So `FIT` (connector openings)
   and `LIP_CLR` (rim to skirt) are 0.12 mm larger in this variant.
-- **Check on the test print:**
+- **Check on the first fuzzy print:**
   - the lid drops into the base and sits flat
   - RJ45 and USB plugs seat fully
   - the lid pillar next to J1 does not rub on the jack (0.22 mm gap, 0.10 mm at the worst of the fuzz)
@@ -107,9 +110,16 @@ The inserts and the M3 screws are common sizes from heat-set insert and Torx scr
 
 - **Lid screws.** M2×10 pan-head Phillips. Each
   head sits 11 mm down a Ø4.4 bore in its pillar (seat at Z 7.0) and the tip ends at the
-  bottom of the insert. The pillar is Ø5.8 around the bore; J1 stops it from growing
-  (0.2 mm gap). Use a PH0 driver with a shaft under 4 mm. For M2×12 screws set
+  bottom of the insert. Use a PH0 driver with a shaft under 4 mm. For M2×12 screws set
   `M2_SCREW_L = 12`. Countersunk heads do not suit the flat seat.
+  - The screw hole is Ø2.6. The screw must drop through it by hand: if it does not, clear
+    the hole with a 2.5 mm drill. Never force the screw, or the pillar splits along its layers.
+  - The seat prints over the open head bore (the lid prints top-down). It is bridged in two
+    layers, a slot and then a square, so it does not sag into the hole. A plain ring did,
+    on the first Sunlu ASA lid (2026-11-28).
+  - Three pillars are a straight Ø6.0, merged into the side wall. The one at J1 is Ø4.8
+    below the seat and Ø5.8 above it, 0.2 mm from the jack. All four were Ø4.4 below the
+    seat, and one snapped.
 - **Inserts.** The M2 inserts are pressed into the standoff tops and the PCB sits on them,
   so a screw cannot pull one out. The M3 inserts are pressed into the floor from below,
   flush, and the ear plate holds them the same way. The holes are Ø2.9 mm (M2) and
@@ -130,7 +140,7 @@ The inserts and the M3 screws are common sizes from heat-set insert and Torx scr
 
 - **microSD:** J_SD1 is a short-body socket. A 15 mm card seats against the back stop at Y −6.55, so it ends at Y +8.45, about 6 mm past the wall face. Check this with a real card in the bare board.
 - **USB-A:** the hole hugs the front of the 87520 receptacle, whose face sits 0.1 mm behind the outer wall. Check that a real plug seats fully with the lid on and that the shell clears the hole.
-- **RJ45:** each jack has its own window fitted to its front face (+0.3 mm). The jack fronts are flush with the outer wall.
+- **RJ45:** one window for both jacks, fitted to their front faces (+0.3 mm). The jack fronts are flush with the outer wall. It was one window per jack, but the 1.2 mm divider between them hung from the lid alone and broke off.
 - **Heat:** the box has no vents. PSRAM ECC is enabled in the firmware, which puts the ESP32 module's limit at 85 °C ambient. Mount the box in the shade and pick a light colour (white or light grey ASA, not black).
 - **Antenna:** with the real board in the box, run the RF test page (Settings > RF test) with the lid on and off. If the lid costs more than a few dB, enlarge `ANTENNA_GAP`.
 - **LED windows:** check how bright the LEDs look from the front. If they're too faint, widen the flare (`LED_WIN_OUT`); the web between the two windows has to stay at least 1 mm.
@@ -138,6 +148,9 @@ The inserts and the M3 screws are common sizes from heat-set insert and Torx scr
 ## Print files
 
 `print/` holds a copy of the files needed to print the box without running the model:
-`enclosure_plate.3mf` (base and lid, in print orientation), `ears_plate.3mf` (two ears) and
-`base.step`, `lid.step`, `ear.step`. They were generated on 2026-11-23. After a change to
-`enclosure.py`, run it and copy the same files from `out/` again.
+`enclosure_plate.3mf` (base and lid, in print orientation), `lid_plate.3mf` (the lid alone),
+`ears_plate.3mf` (two ears) and `base.step`, `lid.step`, `ear.step`. There is also
+`enclosure_plate_fuzzy.3mf`, the sliced Bambu project for the fuzzy box (see "Fuzzy skin").
+The box files were generated on 2026-11-28, the ears on 2026-11-23. After a change to
+`enclosure.py`, run it and copy the same files from `out/` again (the fuzzy project from
+`out/bambu/`).
