@@ -108,6 +108,7 @@ Unit tests that run on a PC are in `firmware/host_tests/` and build with plain C
 | For | Document |
 | --- | -------- |
 | Owners, pilots, installers | [Installation and Operating Manual, OSB-MAN-001](docs/manual/OpenSoaringBridge-V1.0-manual.md) ([PDF](docs/manual/OpenSoaringBridge-V1.0-manual.pdf)): wiring, tests, limitations, installation under EASA CS-STAN |
+| Builders | [Build guide](docs/build-guide.md): ordering the board, printing, assembly, firmware, label, bench check |
 | Portal users | [Portal Guide, OSB-MAN-002](docs/manual/OpenSoaringBridge-portal-guide.md) ([PDF](docs/manual/OpenSoaringBridge-portal-guide.pdf)) |
 | Board and firmware developers | [Hardware reference](docs/hardware.md) |
 | FLARM compatibility | [Classic FLARM](docs/flarm-compat-classic.md), [PowerFLARM](docs/flarm-compat-powerflarm.md) |
@@ -151,7 +152,7 @@ This is open hardware and open firmware: anyone can build the board from the fil
 
 - ☕ **[Buy Me a Coffee](https://buymeacoffee.com/rikvdb)**: one-time thanks, any amount
 
-**Units are not sold.** The bridge is a radio device and has no CE marking, so it is not offered for sale. To get one, build it from this repository: JLCPCB assembles the board from the files in [EDA/](EDA/), the enclosure prints from [enclosure/print/](enclosure/print/), and help with the build is in [Discussions](../../discussions).
+**Units are not sold.** The bridge is a radio device and has no CE marking, so it is not offered for sale. To get one, build it from this repository with the [build guide](docs/build-guide.md): JLCPCB assembles the board, the enclosure prints from [enclosure/print/](enclosure/print/), and the [web installer](https://rikvdb229.github.io/OpenSoaringBridge/flasher/) puts the firmware on it from Chrome or Edge. Help with the build is in [Discussions](../../discussions).
 
 ## Questions & Contact
 

@@ -4533,7 +4533,7 @@ async function boot(){
 
   const frBtn = $('#btn-factory-reset');
   if (frBtn) frBtn.addEventListener('click', async ()=>{
-    if (!await openConfirm({title:'Factory reset?', body:'Clears the bridge\'s Wi-Fi, port and Bluetooth settings and restarts it. Join the network OpenSoaringBridge-XXXX afterwards, with the unit\'s own password (Settings, Wi-Fi, and the unit\'s card). Nothing on the FLARM changes.', okLabel:'factory reset', danger:true, hold:true})) return;
+    if (!await openConfirm({title:'Factory reset?', body:'Clears the bridge\'s Wi-Fi, port and Bluetooth settings and restarts it. Join the network OpenSoaringBridge-XXXX afterwards, with the password on the unit\'s label. Nothing on the FLARM changes.', okLabel:'factory reset', danger:true, hold:true})) return;
     try {
       await api('POST','/api/config/factory-reset');
       say('Factory reset; restarting…','ok');

@@ -646,7 +646,7 @@ extern "C" void app_main(void) {
         }
         // Default: the unit's own password, made once from the hardware RNG and
         // kept through factory reset and the recovery button. Printed on the
-        // unit's card; also shown on the portal's Wi-Fi page and here on the
+        // unit's label; also shown on the portal's Wi-Fi page and here on the
         // USB console for whoever builds the unit.
         std::string unit_pass;
         if (config_store::unit_password(unit_pass)) {

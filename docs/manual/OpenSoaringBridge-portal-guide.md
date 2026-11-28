@@ -30,7 +30,7 @@ This guide describes the web portal of the OpenSoaringBridge. It is not part of 
 ## 1. Opening the portal
 
 1. Switch the unit on. The green indicator flashes slowly.
-2. On the portable device, join the WiFi network `OpenSoaringBridge-XXXX`. The four characters differ per unit. Each unit has its own password, printed on the card supplied with it.
+2. On the portable device, join the WiFi network `OpenSoaringBridge-XXXX`. The four characters differ per unit. Each unit has its own password, on the label under the unit. The QR code on the label joins the network.
 3. The portal opens automatically. If it does not, open a browser and enter `http://192.168.4.1`.
 
 The network of the unit has no internet access. A portable device notices this and may leave the network unless told to stay. The wording below depends on the make and software version of the device.
@@ -94,7 +94,7 @@ Settings are not applied when they are changed. A bar appears at the bottom of t
 
 | Page | Content |
 |---|---|
-| Wi-Fi | Network name and password. Applying a change restarts the unit; devices must then join the new network. The page also shows the unit's own password: the one on its card, which returns after a factory reset or the recovery button. |
+| Wi-Fi | Network name and password. Applying a change restarts the unit; devices must then join the new network. The page also shows the unit's own password: the one on its label, which returns after a factory reset or the recovery button. |
 | Bluetooth | Bluetooth on or off, and whether instrument data is included. Applications find the unit as `FLARM-OSB-XXXX`. |
 | Libraries | Pilots, waypoints, tasks and the aircraft database used on the Task and Traffic pages. Each list can be imported from and exported to a file or the microSD card. |
 | SD card | State and free space of the microSD card. |
@@ -112,6 +112,6 @@ Settings are not applied when they are changed. A bar appears at the bottom of t
 
 ## 7. Recovery
 
-Lost WiFi password: with the unit on, hold the recessed RECOVERY button for 10 seconds until both indicators are steady. The network name and password return to the unit's own values, those on its card and on the Wi-Fi page.
+Lost WiFi password: with the unit on, hold the recessed RECOVERY button for 10 seconds until both indicators are steady. The network name and password return to those on the unit's label.
 
 Erase all settings: hold the button while applying power until the red and green indicators alternate (5 seconds). The libraries are retained.

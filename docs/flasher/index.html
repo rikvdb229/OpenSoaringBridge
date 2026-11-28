@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenSoaringBridge firmware installer</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<style>
+  :root { color-scheme: light dark; --fg:#1d2733; --muted:#5b6775; --line:#d6dbe1; --accent:#1f5fbf; --bg:#fff; --box:#f4f6f8; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#e6e9ed; --muted:#a3adb8; --line:#39424c; --accent:#6ea2ff; --bg:#15191e; --box:#1e242b; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:44rem; margin:0 auto; padding:2rem 1.25rem 3rem; }
+  h1 { font-size:1.6rem; margin:0 0 .25rem; }
+  .sub { color:var(--muted); margin:0 0 1.5rem; }
+  h2 { font-size:1.1rem; margin:2rem 0 .5rem; }
+  ol, ul { padding-left:1.3rem; }
+  li { margin:.35rem 0; }
+  .box { background:var(--box); border:1px solid var(--line); border-radius:10px; padding:1rem 1.25rem; margin:1.25rem 0; }
+  .install { text-align:center; padding:1.5rem 1rem; }
+  .version { color:var(--muted); font-size:.9rem; margin-top:.75rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size:.92em; }
+  a { color:var(--accent); }
+  .warn { border-left:4px solid #c9821b; }
+  esp-web-install-button button { font-size:1rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>OpenSoaringBridge firmware installer</h1>
+  <p class="sub">Installs the firmware on an OpenSoaringBridge V1.0 board over USB, from this page. Nothing to install on the computer.</p>
+
+  <div class="box warn">
+    Works in <b>Chrome or Edge on a desktop computer</b>. Other browsers and phones cannot reach USB devices.
+    The unit is not certified equipment; read the
+    <a href="https://github.com/rikvdb229/OpenSoaringBridge/blob/main/docs/manual/OpenSoaringBridge-V1.0-manual.pdf">manual</a> before installing it in an aircraft.
+  </div>
+
+  <h2>Before you click Connect</h2>
+  <ol>
+    <li>With the lid off, slide switch <b>SW1</b> on the board to <b>P</b> (PROG).</li>
+    <li>Connect the unit's USB-A socket to the computer with a USB-A to USB-A cable. No 12 V supply is needed.</li>
+  </ol>
+
+  <div class="box install">
+    <esp-web-install-button manifest="manifest.json">
+      <span slot="unsupported">This browser cannot install firmware. Use Chrome or Edge on a desktop computer.</span>
+      <span slot="not-allowed">The installer needs a secure page (https).</span>
+    </esp-web-install-button>
+    <div class="version" id="version">Loading the release…</div>
+  </div>
+
+  <h2>During and after the installation</h2>
+  <ol>
+    <li>Choose the port, usually named <i>USB JTAG/serial debug unit</i>.</li>
+    <li><b>New board:</b> allow the installer to erase the device. The unit then makes its own WiFi password on its first start.
+        <b>Unit already in use:</b> do not erase; its password and settings stay. (An update through the portal, Settings, Firmware, is easier.)</li>
+    <li>When it is done, open <b>Logs &amp; console</b> and wait for the line
+        <code>WiFi: this unit's own password is …</code>. Note the password and the network name <code>OpenSoaringBridge-XXXX</code> for the label.</li>
+    <li>Disconnect the cable and slide SW1 back to <b>R</b> (RUN).</li>
+  </ol>
+  <p>If the installer cannot connect: hold the <b>BOOT</b> button on the board, press and release <b>RST</b>, release BOOT, and try again.</p>
+
+  <h2>More</h2>
+  <ul>
+    <li><a href="https://github.com/rikvdb229/OpenSoaringBridge/blob/main/docs/build-guide.md">Build guide</a>: ordering, printing, assembly, label and bench check.</li>
+    <li><a href="https://github.com/rikvdb229/OpenSoaringBridge/releases">Releases</a>: the same signed firmware, for updates through the portal.</li>
+    <li>Firmware: GPL-3.0-or-later. This page uses <a href="https://github.com/esphome/esp-web-tools">ESP Web Tools</a> (Apache-2.0).</li>
+  </ul>
+</main>
+<script>
+  fetch('manifest.json').then(r => r.json()).then(m => {
+    document.getElementById('version').textContent = 'Firmware ' + m.version;
+  }).catch(() => {
+    document.getElementById('version').textContent = 'No release has been published on this page yet.';
+  });
+</script>
+</body>
+</html>

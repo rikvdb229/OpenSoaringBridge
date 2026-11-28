@@ -234,7 +234,7 @@ CS-SC402c does not require a check flight. A short flight is nevertheless recomm
 
 **Power-on.** The unit starts when power is applied. The green indicator flashes slowly within a few seconds.
 
-**Portal.** Connect the portable device to the WiFi network `OpenSoaringBridge-XXXX`. Each unit has its own password, printed on the card supplied with it and shown under Settings, Wi-Fi. It may be changed there. The portal opens automatically or at `http://192.168.4.1`. It has five pages: Traffic (radar view; a FLARM alarm occupies the full screen), Status (connections and their state), Task (declaration to the FLARM; Goto waypoint to the instruments), Flights (download from the FLARM) and Settings. Settings are saved with the bar at the bottom of the screen. Some changes restart the unit, which takes about 15 seconds. The portal is described page by page in the Portal Guide, OSB-MAN-002.
+**Portal.** Connect the portable device to the WiFi network `OpenSoaringBridge-XXXX`. Each unit has its own password, on the label under the unit and under Settings, Wi-Fi; a copy should be kept elsewhere, as mounting ears hide the label. It may be changed in the portal. The portal opens automatically or at `http://192.168.4.1`. It has five pages: Traffic (radar view; a FLARM alarm occupies the full screen), Status (connections and their state), Task (declaration to the FLARM; Goto waypoint to the instruments), Flights (download from the FLARM) and Settings. Settings are saved with the bar at the bottom of the screen. Some changes restart the unit, which takes about 15 seconds. The portal is described page by page in the Portal Guide, OSB-MAN-002.
 
 **Indicators.**
 
@@ -254,7 +254,7 @@ In flight (10 seconds above 50 km/h, until 60 seconds below 10 km/h) the unit di
 
 **Firmware update.** On the ground only, under Settings, Firmware, from the portable device or from the microSD card. The unit must remain powered for at least one minute after the update. New firmware is accepted after it has run for 30 seconds; if power is removed earlier, the unit reverts to the previous firmware without notice. Settings are retained. Only firmware signed with the key of the installed firmware is accepted; other firmware is installed over USB (project repository).
 
-**Recovery button** (recessed, marked RECOVERY). Lost password: with the unit on, hold for 10 seconds until both indicators are steady; the network name and password return to the unit's own values, those on its card. Erase all settings: hold while applying power until red and green alternate (5 seconds).
+**Recovery button** (recessed, marked RECOVERY). Lost password: with the unit on, hold for 10 seconds until both indicators are steady; the network name and password return to those on the unit's label. Erase all settings: hold while applying power until red and green alternate (5 seconds).
 
 **Applications.** Results of tests in November 2026 on an iPhone. To be re-checked after an application update.
 

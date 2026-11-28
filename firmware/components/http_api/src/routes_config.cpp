@@ -51,7 +51,7 @@ esp_err_t HttpApi::config_handler(httpd_req_t* req) {
         append_json_string(out, wifi_ap::current_ssid());
         // The unit's own password: what a factory reset or the recovery
         // button returns to. Shown on the Wi-Fi page so the owner can print
-        // the unit's card. Only someone already on this network sees it, and
+        // the unit's label. Only someone already on this network sees it, and
         // it only becomes the network password again after a reset at the unit.
         if (std::string unit_pass; config_store::unit_password(unit_pass)) {
             out.append(R"(,"unit_pass":)");
