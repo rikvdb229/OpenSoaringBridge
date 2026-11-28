@@ -69,14 +69,24 @@ def process_file():
     return f
 
 
-def filament_file():
+# Sunlu ASA bonds its layers less well than Bambu's at 270 °C (first boxes, 2026-11-28/29).
+# "python bambu_plates.py --sunlu [name ...]" makes <name>_sunlu.3mf: hotter, at the top of
+# Sunlu's 250..280 °C range, and slower, so each layer stays hot longer. Dry the spool too.
+SUNLU = {"nozzle_temperature": ["280"], "nozzle_temperature_initial_layer": ["280"],
+         "filament_max_volumetric_speed": ["10"],        # Bambu ASA: 18
+         "filament_vendor": ["SUNLU"], "filament_settings_id": ["SUNLU ASA hot"]}
+
+
+def filament_file(sunlu=False):
     """The filament preset with its parents merged in. Loaded unmerged (until 2026-11-28) it
     lost everything its parents set: the bed heated to 45 °C, not 100, and the part fan ran
     up to 100 %, not 35."""
     p = flat("filament", FILAMENT.stem)
     p.pop("setting_id", None)
     p.update({"from": "User", "instantiation": "true", "inherits": ""})
-    f = DEST / "filament_bambu_asa.json"
+    if sunlu:
+        p.update(SUNLU, name="SUNLU ASA hot")
+    f = DEST / ("filament_sunlu_asa.json" if sunlu else "filament_bambu_asa.json")
     f.write_text(json.dumps(p, indent=1), encoding="utf-8")
     return f
 
@@ -91,14 +101,14 @@ def machine_file():
     return f
 
 
-def export(name, process, filament, machine):
+def export(name, process, filament, machine, suffix=""):
     src = OUT / f"{name}.3mf"
     if not src.exists():
         print(f"{name}: {src} is missing, skipped")
         return
     args = [str(BAMBU / "bambu-studio.exe"), "--arrange", "1", "--curr-bed-type", BED_TYPE,
             "--load-settings", f"{machine};{process}", "--load-filaments", str(filament),
-            "--slice", "0", "--export-3mf", f"{name}.3mf", "--outputdir", str(DEST), str(src)]
+            "--slice", "0", "--export-3mf", f"{name}{suffix}.3mf", "--outputdir", str(DEST), str(src)]
     r = subprocess.run(args, capture_output=True, text=True)
     res = json.loads((DEST / "result.json").read_text()) if (DEST / "result.json").exists() else {}
     if r.returncode or res.get("return_code"):
@@ -106,12 +116,13 @@ def export(name, process, filament, machine):
         return
     for plate in res.get("sliced_plates", []):
         t = sum(plate.get("feature_type_times", {}).values())
-        print(f"{name}: ok, about {t / 60:.0f} min of printing (heating and calibration not counted)")
+        print(f"{name}{suffix}: ok, about {t / 60:.0f} min of printing (heating and calibration not counted)")
 
 
 if __name__ == "__main__":
     DEST.mkdir(parents=True, exist_ok=True)
     proc = process_file()
-    fil, mach = filament_file(), machine_file()
-    for n in sys.argv[1:] or PLATES:
-        export(n, proc, fil, mach)
+    sunlu = "--sunlu" in sys.argv
+    fil, mach = filament_file(sunlu), machine_file()
+    for n in [a for a in sys.argv[1:] if a != "--sunlu"] or PLATES:
+        export(n, proc, fil, mach, "_sunlu" if sunlu else "")
