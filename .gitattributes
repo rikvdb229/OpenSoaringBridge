@@ -1,0 +1,8 @@
+# Firmware images and other binaries: never treat as text (no line-ending changes).
+*.bin binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.3mf binary
+*.epro binary
+*.zip binary
