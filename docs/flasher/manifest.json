@@ -1,0 +1,29 @@
+{
+  "name": "OpenSoaringBridge",
+  "version": "v1.1.0",
+  "new_install_prompt_erase": true,
+  "funding_url": "https://buymeacoffee.com/rikvdb",
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "firmware/bootloader.bin",
+          "offset": 0
+        },
+        {
+          "path": "firmware/partition-table.bin",
+          "offset": 32768
+        },
+        {
+          "path": "firmware/ota_data_initial.bin",
+          "offset": 61440
+        },
+        {
+          "path": "firmware/open_soaring_bridge.bin",
+          "offset": 131072
+        }
+      ]
+    }
+  ]
+}
