@@ -81,17 +81,27 @@ WALL_FONT = "Arial"
 TEXT_DEPTH = 0.6
 
 # ---------------------------------------------------------------- hardware
-M2_CLEAR_D, M2_HEAD_D = 2.4, 4.4            # pan head up to Ø4.0 (DIN 7985 Phillips, or Torx Ø3.5)
+M2_CLEAR_D, M2_HEAD_D = 2.6, 4.4            # pan head up to Ø4.0 (DIN 7985 Phillips, or Torx Ø3.5)
 # M2x10 from the top: the head sits deep in the pillar, on a seat at M2_SEAT_Z, so the
 # tip ends at Z -3.0, the bottom of the insert. Above the seat the pillar is wider.
 # For another length change M2_SCREW_L only (12 for the Torx assortment's M2x12).
 M2_SCREW_L = 10.0
 M2_SEAT_Z = M2_SCREW_L - 3.0
 PILLAR_HEAD_D = 5.8                         # 0.7 mm wall round the head bore; J1 limits it
+# The lid prints top-down, so the seat is a ring printed over the open head bore. As a plain
+# ring it sagged into the screw hole and the screw would not pass (Sunlu ASA, 2026-11-28).
+# Now it is bridged in two layers: a slot as wide as the screw hole, then a square, then the
+# round hole. Each layer bridges straight between solid edges.
+SEAT_LAYER = 0.2                            # = the slicer's layer height
 # Heat-set inserts (brass, knurled): M2 x L3 x OD3.2 and M3 x L3 x OD4.2. Hole = OD - 0.3,
 # 1 mm deeper than the insert for the displaced plastic. Tune the diameters on a test piece.
 M2_INSERT_D, M2_INSERT_DEPTH = 2.9, 4.3     # 1 mm of room under the screw tip
-STANDOFF_D, PILLAR_D = 5.8, 4.4             # 1.45 mm wall round the insert (J1 limits it); pillar slim to clear P1/J_SD1
+STANDOFF_D = 5.8                            # 1.45 mm wall round the insert (J1 limits it)
+# Lid pillar below the seat. It was Ø4.4 everywhere (1.0 mm wall) and one snapped when a screw
+# was forced. P1, J_SD1 and USB1 leave room for Ø5.8, so those three are straight Ø5.8 from
+# the PCB to the top. At J1 the jack is 2.7 mm from the screw axis below Z 7: Ø4.8 there.
+PILLAR_D = 5.8
+PILLAR_D_J1 = round(4.8 - 2 * FUZZ, 2)      # 0.27 mm from J1, also at the worst of the fuzz
 # Blind hole with a 0.7 mm cap under the PCB, so a screw that is too long stops on plastic and
 # cannot press on the board. M3x8 leaves 4 mm of ear under its head -> 4.0 mm in, 0.7 mm spare.
 M3_INSERT_D, M3_INSERT_DEPTH = 3.9, 4.7
@@ -205,18 +215,21 @@ def body():
     cavity = fillet(cavity.edges().filter_by(Axis.Z), CORNER_R - WALL)
     part = outer - cavity
 
-    for x, y in MOUNT_HOLES:
+    for i, (x, y) in enumerate(MOUNT_HOLES):
         part += vcyl(x, y, STANDOFF_D, Z_FLOOR_TOP - 0.1, 0.0)
-        part += vcyl(x, y, PILLAR_D, Z_SPLIT, Z_CEIL + 0.1)
+        part += vcyl(x, y, PILLAR_D_J1 if i == 0 else PILLAR_D, Z_SPLIT, Z_CEIL + 0.1)
         part += vcyl(x, y, PILLAR_HEAD_D, M2_SEAT_Z - 1.0, Z_CEIL + 0.1)
     for x, y in EAR_INSERTS:
         part += vcyl(x, y, EAR_BOSS_D, Z_FLOOR_TOP - 0.1, EAR_BOSS_TOP)
 
     # -- wall openings (each crosses or sits above Z_SPLIT, so the lid lifts off)
     cuts = []
-    for f in (J1_FACE, J2_FACE):   # one window per RJ45, hugging its front face; the bottom
-        cuts.append(block(X0 - 1, X0 + WALL + 0.1, f.min.Y - FIT, f.max.Y + FIT,   # dips below
-                          f.min.Z - 0.2, f.max.Z + FIT))   # Z_SPLIT so the lid lifts over the jack
+    # One window for both RJ45s, hugging their front faces. It was one per jack, but the 1.2 mm
+    # divider between them hung from the lid alone and broke off (Sunlu ASA, 2026-11-28).
+    # The bottom dips below Z_SPLIT so the lid lifts over the jacks.
+    lo, hi = sorted((J1_FACE, J2_FACE), key=lambda f: f.min.Y)
+    cuts.append(block(X0 - 1, X0 + WALL + 0.1, lo.min.Y - FIT, hi.max.Y + FIT,
+                      min(lo.min.Z, hi.min.Z) - 0.2, max(lo.max.Z, hi.max.Z) + FIT))
     # USB-A: hole hugs the receptacle front. The 87520 overhangs the board edge and its face
     # sits 0.1 mm behind the outer wall, so a plug's overmold stays outside: no relief needed.
     # The bottom drops into the joint so no sliver is left under it on the lid.
@@ -245,6 +258,13 @@ def body():
     for x, y in MOUNT_HOLES:
         cuts.append(vcyl(x, y, M2_CLEAR_D, Z_SPLIT - 0.01, Z1 + 1))
         cuts.append(vcyl(x, y, M2_HEAD_D, M2_SEAT_Z, Z1 + 1))
+        # bridged seat: slot in the first layer, square in the second. 0.1 mm wider than the
+        # screw hole: faces tangent to it make an invalid mesh.
+        c, h = M2_CLEAR_D + 0.1, M2_HEAD_D
+        cuts.append(vcyl(x, y, h, M2_SEAT_Z - SEAT_LAYER, M2_SEAT_Z + 0.01)
+                    & block(x - h, x + h, y - c / 2, y + c / 2, M2_SEAT_Z - SEAT_LAYER, M2_SEAT_Z + 0.01))
+        cuts.append(block(x - c / 2, x + c / 2, y - c / 2, y + c / 2,
+                          M2_SEAT_Z - 2 * SEAT_LAYER, M2_SEAT_Z - SEAT_LAYER + 0.01))
         cuts.append(vcyl(x, y, M2_INSERT_D, -M2_INSERT_DEPTH, 0.01))
         cuts.append(vcyl(x, y, M2_LEAD_D, -LEAD_H, 0.01))
     for x, _, _ in LEDS:   # flared window straight out in front of each side-view LED
@@ -425,6 +445,7 @@ if __name__ == "__main__":
     export_step(base + lid + ear_l + ear_r, str(OUT / "enclosure_assembly.step"))
     # Print plates: base floor-down, lid top-down, ears with the counterbores up.
     plate_3mf(OUT / "enclosure_plate.3mf", [("base", base), ("lid", flipped(lid))])
+    plate_3mf(OUT / "lid_plate.3mf", [("lid", flipped(lid))])     # a new lid on a printed base
     plate_3mf(OUT / "ears_plate.3mf", [("ear_1", flipped(ear_l)), ("ear_2", flipped(ear_l))])
     # Test piece: the corner at J1 with one standoff, one floor boss and one lid pillar,
     # to try the inserts and both screws before printing a whole box.

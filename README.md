@@ -136,6 +136,10 @@ Unit tests that run on a PC are in `firmware/host_tests/` and build with plain C
 | Pilot, glider, competition ID, aircraft type, ranges, privacy | **the FLARM** |
 | Polar, MacCready, ballast | the vario; the bridge does not store them |
 
+## Related project
+
+**[FLARM USB Updater](https://github.com/rikvdb229/FLARM-USB-Updater)**: a USB-to-RS-232 adapter with its own 12 V supply, for updating a FLARM's firmware or downloading its flights from a PC without a bench power supply. Open hardware from the same author.
+
 ## Support the project
 
 This is open hardware and open firmware: anyone can build the board from the files in [EDA/](EDA/) and flash the firmware from [firmware/](firmware/). If it saved you time, or you would like to back further development:
