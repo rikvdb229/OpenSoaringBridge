@@ -15,10 +15,7 @@ into the floor from below. All screws and inserts come from two assortments
 (see README "Hardware").
 
 Run: python enclosure.py   -> out/*.step, out/*.stl, interference report
-     python enclosure.py --fuzzy   -> out/fuzzy/: the fuzzy-skin test box (README "Fuzzy skin")
 """
-import json
-import sys
 from pathlib import Path
 
 from build123d import (Align, Axis, Box, Color, Compound, Cylinder, FontStyle, GeomType,
@@ -28,12 +25,7 @@ from build123d import Location, Mesher
 
 HERE = Path(__file__).parent
 CACHE = HERE / "board_cache"
-# Fuzzy-skin variant. The slicer moves every outer contour up to ±FUZZ, and that includes
-# faces nobody sees: the inner face of a wall cut by an opening, the base rim, standoffs and
-# pillars. So the clearances there grow by FUZZ, and the wall text moves to the lid top.
-FUZZY = "--fuzzy" in sys.argv
-FUZZ = 0.12 if FUZZY else 0.0          # = fuzzy_skin_thickness in bambu_plates.py
-OUT = HERE / "out" / "fuzzy" if FUZZY else HERE / "out"
+OUT = HERE / "out"
 
 # ---------------------------------------------------------------- board facts
 PCB_T = 1.59
@@ -55,7 +47,7 @@ WALL = 2.0
 FLOOR = 2.0
 TOP = 2.0
 GAP = 0.5               # board edge to inner wall
-FIT = 0.3 + FUZZ        # clearance around connector openings
+FIT = 0.3               # clearance around connector openings
 # ESP32 antenna tip to inner wall. Espressif asks 15 mm of housing clearance all round;
 # plastic this close detunes the antenna a little. 6 mm is the compromise for size, no openings
 # (sides already 18 mm). Check with the RF test page on the real board in the box.
@@ -64,7 +56,7 @@ CORNER_R = 3.0
 EDGE_R = 1.0
 LIP_H = 2.0             # stepped joint: base outer rim around a lid inner skirt
 RIM_T = 0.9             # base rim thickness (outer part of the wall)
-LIP_CLR = 0.2 + FUZZ    # rim to skirt clearance (fuzzy: the rim is fuzzed, the skirt is not)
+LIP_CLR = 0.2           # rim to skirt clearance
 JOINT_GAP = 0.25        # walls never touch, so the pillars always clamp the PCB (1.6 ±0.16)
 NAME_SIZE, NAME_Z = 4.2, 14.0   # port names on the walls
 PIN_SIZE, PIN_Z = 3.0, 9.8      # second text line on a wall ("keep clear of metal")
@@ -102,7 +94,7 @@ STANDOFF_D = 5.8                            # 1.45 mm wall round the insert (J1 
 # the PCB to the top, merged 0.1 mm into the side wall. (Ø5.8 would touch the wall exactly,
 # which makes an invalid mesh.) At J1 the jack is 2.7 mm from the screw axis below Z 7: Ø4.8.
 PILLAR_D = 6.0
-PILLAR_D_J1 = round(4.8 - 2 * FUZZ, 2)      # 0.27 mm from J1, also at the worst of the fuzz
+PILLAR_D_J1 = 4.8                           # 0.27 mm from J1
 # Blind hole with a 0.7 mm cap under the PCB, so a screw that is too long stops on plastic and
 # cannot press on the board. M3x8 leaves 4 mm of ear under its head -> 4.0 mm in, 0.7 mm spare.
 M3_INSERT_D, M3_INSERT_DEPTH = 3.9, 4.7
@@ -292,40 +284,18 @@ def body():
 
     def mid(ref): return sum(x for x, _ in TERMINAL_SCREWS[ref]) / len(TERMINAL_SCREWS[ref])
     sd_x = (sd.min.X + sd.max.X) / 2
-    if not FUZZY:
-        labels = [
-            (front(mid("P1"), NAME_Z), "12V IN", NAME_SIZE),
-            (front(sw4_x, NAME_Z), "RECOVERY", NAME_SIZE),
-            (front(ux, NAME_Z), "USB", NAME_SIZE),
-            (back(mid("P2"), NAME_Z), "INSTR1", NAME_SIZE),
-            (back(mid("P3"), NAME_Z), "INSTR2", NAME_SIZE),
-            (back(sd_x, NAME_Z), "SD", NAME_SIZE),
-            (top(CX, CY), "OpenSoaringBridge", 5.0),
-            # The antenna end, so installers keep it off the panel, brackets and fuselage
-            (right(ANT_Y, NAME_Z), "ANTENNA", NAME_SIZE),
-            (right(ANT_Y, PIN_Z), "keep clear of metal", PIN_SIZE),
-        ]
-    else:
-        # Fuzzy skin would blur text in a wall, so every name goes on the lid top, read from
-        # the side its connector faces. The lid top prints on the bed, unfuzzed: TOP_MIN_SIZE.
-        def top_back(x, y): return Plane(origin=(x, y, Z1), x_dir=(-1, 0, 0), z_dir=(0, 0, 1))
-        def top_right(x, y): return Plane(origin=(x, y, Z1), x_dir=(0, 1, 0), z_dir=(0, 0, 1))
-        s = TOP_MIN_SIZE
-        p1_names_y = TERMINAL_SCREWS["P1"][0][1] + SCREWDRIVER_D / 2 + PIN_TOP_GAP + PIN_TOP_SIZE / 2
-        labels = [
-            # above the "− +", shifted right of DISPLAY
-            (top(mid("P1") + 3.4, p1_names_y + 5.0), "12V IN", s),
-            (top(sw4_x, Y0 + 6.5), "RECOVERY", s),
-            (top(ux, Y0 + 6.5), "USB", s),
-            # under the GND/TX/RX columns, pushed 2 mm apart so the two names do not run together
-            (top_back(mid("P2") - 2.0, -24.0), "INSTR1", s),
-            (top_back(mid("P3") + 2.0, -24.0), "INSTR2", s),
-            (top_back(sd_x, -5.5), "SD", s),
-            (top(CX, CY - 4.0), "OpenSoaringBridge", 5.0),
-            # along the antenna end, read from that end
-            (top_right(X1 - 10.5, ANT_Y), "ANTENNA", s),
-            (top_right(X1 - 4.4, CY), "keep clear of metal", s),
-        ]
+    labels = [
+        (front(mid("P1"), NAME_Z), "12V IN", NAME_SIZE),
+        (front(sw4_x, NAME_Z), "RECOVERY", NAME_SIZE),
+        (front(ux, NAME_Z), "USB", NAME_SIZE),
+        (back(mid("P2"), NAME_Z), "INSTR1", NAME_SIZE),
+        (back(mid("P3"), NAME_Z), "INSTR2", NAME_SIZE),
+        (back(sd_x, NAME_Z), "SD", NAME_SIZE),
+        (top(CX, CY), "OpenSoaringBridge", 5.0),
+        # The antenna end, so installers keep it off the panel, brackets and fuselage
+        (right(ANT_Y, NAME_Z), "ANTENNA", NAME_SIZE),
+        (right(ANT_Y, PIN_Z), "keep clear of metal", PIN_SIZE),
+    ]
     # RJ45 names on the lid top, along the left edge, read from the jack side. They start
     # below the lid screw hole and follow each other, so DISPLAY runs a little past J2.
     y = MOUNT_HOLES[0][1] - M2_HEAD_D / 2 - 1.2
@@ -407,7 +377,7 @@ def interference(parts):
                 print(f"  OVERLAP  {f.stem:7s} x {name:9s} {v:8.3f} mm3")
             else:
                 d = p.distance_to(comp)
-                if d < 0.25 + FUZZ and not (f.stem == "Board" and d < 1e-3):
+                if d < 0.25 and not (f.stem == "Board" and d < 1e-3):
                     print(f"  close    {f.stem:7s} x {name:9s} gap {d:.2f} mm")
     print(f"  {bad} overlaps")
     return bad
@@ -418,26 +388,6 @@ if __name__ == "__main__":
     print(f"outer {X1 - X0:.1f} x {Y1 - Y0:.1f} x {Z1 - Z0:.1f} mm  (X {X0:.2f}..{X1:.2f}, Y {Y0:.2f}..{Y1:.2f}, Z {Z0:.2f}..{Z1:.2f})")
     print("terminal screws:", {k: [(round(x, 2), round(y, 2)) for x, y in v] for k, v in TERMINAL_SCREWS.items()})
     base, lid = split(body())
-    if FUZZY:
-        # Only the box; the ears do not change. Heights in print orientation (mm above the bed)
-        # where bambu_plates.py turns fuzzy skin off:
-        # - the first EDGE_R of both parts: the rounded edge, and on the lid the engraved text,
-        #   whose small islands (inside O, D, A...) would be fuzzed out. The fuzz starts where
-        #   the edge round meets the flat side, so there is no step on a flat face.
-        # - the lid's skirt, below the lid's outer wall: hidden inside the base rim, and it has
-        #   to slide into the rim.
-        print(f"base x lid overlap {(base & lid).volume:.4f} mm3 (must be 0)")
-        for name, p in (("base", base), ("lid", lid)):
-            export_step(p, str(OUT / f"{name}.step"))
-            export_stl(p, str(OUT / f"{name}.stl"))
-        plate_3mf(OUT / "enclosure_plate.3mf", [("base", base), ("lid", flipped(lid))])
-        lid_h = Z1 - Z_SPLIT
-        ranges = {"fuzzy_skin_thickness": FUZZ,
-                  "no_fuzz": {"base": [[0.0, EDGE_R]],
-                              "lid": [[0.0, EDGE_R], [Z1 - (Z_SPLIT + LIP_H + JOINT_GAP), lid_h]]}}
-        (OUT / "fuzzy_ranges.json").write_text(json.dumps(ranges, indent=1))
-        interference({"base": base, "lid": lid})
-        sys.exit()
     ear_l = ear()
     ear_r = Pos(CX, CY, 0) * Rot(0, 0, 180) * Pos(-CX, -CY, 0) * ear_l
     print(f"base x lid overlap {(base & lid).volume:.4f} mm3 (must be 0)")

@@ -48,48 +48,24 @@ The material is **ASA**, light-coloured, on a Bambu P1S with the stock nozzle.
 - **Not carbon-filled** (PA6-CF, PA12-CF, PETG-CF). Carbon fibre is conductive: it absorbs 2.4 GHz, detunes the antenna a few mm away, and makes the walls slightly conductive next to 12 V. Glass-filled nylon is fine for RF but needs a hardened nozzle.
 - Not PETG: it softens at 70–80 °C, too low for a cockpit in the sun.
 - Print the base floor-down and the lid top-down, so neither needs supports inside. Keep the door closed and the chamber warm against warping; a brim helps at the corners.
+- **Smooth PEI plate, with glue stick.** The floor comes out flat and glossy, so the label sticks to it (see "Labels"). ASA has warped on both the smooth and the textured plate: the glue, the brim and a warm, closed chamber keep the corners down. The lid-top text was tested on the textured plate only; print `text_test.3mf` on the smooth plate once to confirm it reads there too.
 - `out/enclosure_plate.3mf` holds the base and the lid, already in print orientation (lid top-down). `out/lid_plate.3mf` holds the lid alone, for a new lid on a base you already have. `out/ears_plate.3mf` holds the two optional ears, counterbore-up. All are geometry only: pick the printer, ASA and the settings in Bambu Studio.
-- `python bambu_plates.py` turns those into ready Bambu Studio projects in `out/bambu/`, with the printer (P1S 0.4), Bambu ASA, the Textured PEI plate and the print settings already set. The settings are "0.20mm Standard" plus the changes listed in `PROCESS` in that script: 4 walls, Arachne, a narrower and slower first layer, more elephant-foot compensation and a slower bridge, all for the text in the lid top, plus a 5 mm outer brim against warping. It runs Bambu Studio's command-line slicer, so Bambu Studio must be installed in `C:\Program Files\Bambu Studio`.
+- `python bambu_plates.py` turns those into ready Bambu Studio projects in `out/bambu/`, with the printer (P1S 0.4), Bambu ASA, the smooth PEI plate ("High Temp Plate" in Bambu Studio) and the print settings already set. The bed is at 100 °C and the part fan at no more than 35 %. (Projects made before 2026-11-28 heated the bed to only 45 °C, ran the fan up to 100 % and had a generic start G-code without the P1S nozzle wipe and bed levelling: the command-line slicer does not merge a profile's parents and templates, so the script now does it. Make those projects again.) The settings are "0.20mm Standard" plus the changes listed in `PROCESS` in that script: 4 walls, Arachne, a narrower and slower first layer, more elephant-foot compensation and a slower bridge, all for the text in the lid top, plus a 5 mm outer brim against warping. It runs Bambu Studio's command-line slicer, so Bambu Studio must be installed in `C:\Program Files\Bambu Studio`.
 - Before the full print, print `out/test_corner.3mf`: the corner at J1 with one standoff, one floor boss, one lid pillar and a piece of ear. Set the real inserts and drive both screws (see "Hardware" for adjusting the holes).
 
-## Fuzzy skin (optional)
+## Labels
 
-An extra for those who want it: the same box with fuzzy-skinned sides, to look like the
-textured plate that the lid top and the floor print on. The smooth box above is the default.
-`print/enclosure_plate_fuzzy.3mf` is the ready Bambu Studio project (P1S 0.4, Bambu ASA,
-Textured PEI), already sliced. The fuzz settings are inside the project, so print that file
-rather than adding fuzzy skin to the plain plate by hand.
+The underside has a flat area of about 63 × 58 mm between the ears: X 9.2 to 72.4 in the
+board frame (the board spans X 0 to 70), clear of the M3 insert holes, which sit under the
+ears. The outer 1 mm is the rounded edge. Wipe the glue off with water before applying a label.
 
-```powershell
-.venv\Scripts\python enclosure.py --fuzzy     # out/fuzzy/: base, lid, plate, fuzzy_ranges.json
-.venv\Scripts\python bambu_plates.py enclosure_plate_fuzzy   # out/bambu/enclosure_plate_fuzzy.3mf
-```
-
-- **Settings** (in `FUZZY_PROCESS`): Contour only, 0.12 mm thick, 0.35 mm point distance, not
-  on the first layer. Arc fitting is off for this project, because arcs fitted through the fuzz
-  would smooth it out again.
-- **No step on a flat face.** The fuzz is switched off with height-range settings in the
-  project, at three heights only:
-  - the first 1.0 mm of each part. That is the rounded edge, so the texture starts where the
-    round meets the side. On the lid it also keeps the engraved text sharp: the small islands
-    inside O, D and A would otherwise be fuzzed.
-  - the lid's skirt, below its outer wall. It is hidden inside the base rim.
-  `bambu_plates.py` slices the project and reads the G-code back. It reports, per part, the heights
-  where the outside wall is fuzzed. It must read: lid `0.20 smooth -> 1.20 fuzzy -> 14.60 smooth`,
-  base `0.20 smooth -> 1.20 fuzzy`.
-- **No text on the walls.** Fuzz would blur it, so every port name is on the lid top, in Verdana
-  Bold 4.2 mm. Each name reads from the side its connector faces: INSTR1, INSTR2 and SD from the
-  back, ANTENNA and "keep clear of metal" from the antenna end.
-- **Clearances grow by the fuzz** (`FUZZ`). The slicer fuzzes every outer contour, including
-  faces nobody sees: a wall cut by an opening becomes one contour with its inside face, and
-  the base rim, the standoffs and the pillars are separate islands. So `FIT` (connector openings)
-  and `LIP_CLR` (rim to skirt) are 0.12 mm larger in this variant.
-- **Check on the first fuzzy print:**
-  - the lid drops into the base and sits flat
-  - RJ45 and USB plugs seat fully
-  - the lid pillar next to J1 does not rub on the jack (0.22 mm gap, 0.10 mm at the worst of the fuzz)
-  - the LED windows: the 1 mm web between them is fuzzed too
-  - how the sides look next to the textured top
+- **WiFi label**, about 45 × 22 mm: the unit's WiFi name and password, and a QR code that joins
+  the network (`WIFI:T:WPA;S:<name>;P:<password>;;`). Print the QR code at least 18 mm square.
+- **Product label**, if units are ever sold, about 50 × 25 mm: type, serial number, the
+  manufacturer's name and postal address, and the CE mark (at least 5 mm tall).
+- Both fit, one beside the other across the 58 mm side, with a 4 mm gap and about 2 mm to the edges.
+- With the ears mounted, the underside faces the panel bracket and cannot be read in the
+  cockpit. Keep a copy of the password elsewhere too.
 
 ## Installing
 
@@ -149,8 +125,6 @@ The inserts and the M3 screws are common sizes from heat-set insert and Torx scr
 
 `print/` holds a copy of the files needed to print the box without running the model:
 `enclosure_plate.3mf` (base and lid, in print orientation), `lid_plate.3mf` (the lid alone),
-`ears_plate.3mf` (two ears) and `base.step`, `lid.step`, `ear.step`. There is also
-`enclosure_plate_fuzzy.3mf`, the sliced Bambu project for the fuzzy box (see "Fuzzy skin").
-The box files were generated on 2026-11-28, the ears on 2026-11-23. After a change to
-`enclosure.py`, run it and copy the same files from `out/` again (the fuzzy project from
-`out/bambu/`).
+`ears_plate.3mf` (two ears) and `base.step`, `lid.step`, `ear.step`. The box files were
+generated on 2026-11-28, the ears on 2026-11-23. After a change to `enclosure.py`, run it and
+copy the same files from `out/` again.
