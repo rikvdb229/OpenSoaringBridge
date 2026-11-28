@@ -59,11 +59,9 @@ The underside has a flat area of about 63 × 58 mm between the ears: X 9.2 to 72
 board frame (the board spans X 0 to 70), clear of the M3 insert holes, which sit under the
 ears. The outer 1 mm is the rounded edge. Wipe the glue off with water before applying a label.
 
-- **WiFi label**, about 45 × 22 mm: the unit's WiFi name and password, and a QR code that joins
-  the network (`WIFI:T:WPA;S:<name>;P:<password>;;`). Print the QR code at least 18 mm square.
-- **Product label**, if units are ever sold, about 50 × 25 mm: type, serial number, the
-  manufacturer's name and postal address, and the CE mark (at least 5 mm tall).
-- Both fit, one beside the other across the 58 mm side, with a 4 mm gap and about 2 mm to the edges.
+- **WiFi label**, 55 × 22 mm: the unit's WiFi name and password, and a QR code that joins the
+  network. `tools/labels/wifi_label.py` makes it as a PDF, reading both values from the unit
+  over USB (`--port COM7`) or taking them by hand (`--ssid`, `--password`). Print it at 100 %.
 - With the ears mounted, the underside faces the panel bracket and cannot be read in the
   cockpit. Keep a copy of the password elsewhere too.
 
