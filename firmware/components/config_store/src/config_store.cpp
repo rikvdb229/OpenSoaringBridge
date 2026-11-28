@@ -61,6 +61,9 @@ struct NavTargetBlob {
 static_assert(sizeof(NavTargetBlob) == 32, "NavTargetBlob layout drift");
 
 bool nvs_ready_ = false;
+// NVS itself works (nvs_flash_init succeeded), even when the cfb_cfg migrations
+// failed. Enough for unit_password(), which uses its own namespace.
+bool nvs_flash_ok_ = false;
 
 // Schema version — bump whenever a new NVS key is added or an existing one
 // changes shape, and add a Migration entry below describing how to bring v(N)
@@ -289,6 +292,7 @@ void init() {
         ESP_LOGE(TAG, "nvs_flash_init failed: %d — persistence disabled", err);
         return;
     }
+    nvs_flash_ok_ = true;
 
     if (!run_migrations()) {
         ESP_LOGE(TAG, "schema migration failed — persistence disabled");
@@ -725,7 +729,9 @@ bool unit_password(std::string& out) {
         out = cached;
         return true;
     }
-    if (!nvs_ready_) return false;
+    // Not nvs_ready_: a failed cfb_cfg migration (or NVS from a newer firmware)
+    // must not send the unit back to a shared default password.
+    if (!nvs_flash_ok_) return false;
     nvs_handle_t h = 0;
     if (nvs_open(ID_NS, NVS_READWRITE, &h) != ESP_OK) return false;
     char buf[32] = {};
