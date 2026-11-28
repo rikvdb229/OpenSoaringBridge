@@ -118,6 +118,10 @@ public:
 
     LiveState state() const;
 
+    // FlightPhase's airborne flag, without copying the whole state. Read on
+    // every NMEA line to keep port_config::airborne() current.
+    bool airborne() const;
+
     // Compute link classification. now_us and stale_us are caller-provided so
     // this is pure / test-friendly.
     //   - Offline: no line in last stale_us micros

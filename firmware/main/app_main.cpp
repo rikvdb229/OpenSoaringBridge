@@ -31,6 +31,7 @@
 #include "http_api/server.hpp"
 #include "nmea/checksum.hpp"
 #include "pilot_store/pilot_store.hpp"
+#include "port_config/app_link.hpp"
 #include "port_config/port_config.hpp"
 #include "rf_test/rf_test.hpp"
 #include "rmb_arbiter/arbiter.hpp"
@@ -299,11 +300,20 @@ bool is_rmb_line(std::string_view line) {
     return line.size() >= 7 && line[0] == '$' && line.substr(3, 3) == "RMB";
 }
 
+// In flight an app may only query the FLARM; see port_config/app_link.hpp.
+bool app_line_allowed(std::string_view line, const char* via) {
+    if (port_config::app_may_send_to_flarm(line, port_config::airborne())) return true;
+    ESP_LOGW(TAG, "in flight: refused an app's %.*s from %s",
+             static_cast<int>(std::min<std::size_t>(line.size(), 16)), line.data(), via);
+    return false;
+}
+
 void route_flarm_port_line(std::string_view line) {
     if (is_rmb_line(line)) {
         submit_external_gprmb(rmb_arbiter::Source::TcpFlarm, line);
         return;
     }
+    if (!app_line_allowed(line, "TCP")) return;
     if (g_router) g_router->forward_to_flarm(line);
 }
 
@@ -339,6 +349,7 @@ void route_ble_inbound_line(std::string_view line) {
         submit_external_gprmb(rmb_arbiter::Source::Ble, line);
         return;
     }
+    if (!app_line_allowed(line, "Bluetooth")) return;
     if (g_router) g_router->forward_to_flarm(line);
 }
 
@@ -633,9 +644,20 @@ extern "C" void app_main(void) {
                 wcfg.ssid += suffix;
             }
         }
+        // Default: the unit's own password, made once from the hardware RNG and
+        // kept through factory reset and the recovery button. Printed on the
+        // unit's card; also shown on the portal's Wi-Fi page and here on the
+        // USB console for whoever builds the unit.
+        std::string unit_pass;
+        if (config_store::unit_password(unit_pass)) {
+            wcfg.password = unit_pass;
+            ESP_LOGI(TAG, "WiFi: this unit's own password is %s", unit_pass.c_str());
+        } else {
+            ESP_LOGE(TAG, "WiFi: no unit password (NVS fault), using the compiled fallback");
+        }
         if (config_store::load_wifi_pass(pass)) {
             // Validate: empty = open AP, 8..63 = WPA2. Reject anything out of
-            // range (falls back to the compiled default). Guard against a
+            // range (falls back to the unit password). Guard against a
             // malformed NVS entry locking the pilot out.
             if (pass.empty()) {
                 wcfg.password  = "";
@@ -798,6 +820,8 @@ extern "C" void app_main(void) {
     // disabled, this is the only path that populates any of them.
     r.set_line_observer([](std::string_view line) {
         tel.on_line(line, esp_timer_get_time());
+        // What apps may send to the FLARM depends on it (port_config/app_link.hpp).
+        port_config::set_airborne(tel.airborne());
         ble_nmea::push_nmea_line(line);
         ws_server::broadcast_nmea(line);
     });

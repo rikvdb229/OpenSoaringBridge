@@ -105,3 +105,11 @@ CONFIG_LWIP_TCP_MAXRTX=6
 CONFIG_LWIP_TCP_ACCEPTMBOX_SIZE=16
 # Lets ws_server abort a dead client, which frees its buffers at once.
 CONFIG_LWIP_SO_LINGER=y
+# Firmware updates (portal and SD card) are accepted only when signed with the
+# release key: the key that signed the running firmware. Without hardware secure
+# boot, so a USB flash (PROG switch) still installs any build, including your own.
+# This build is unsigned; releases are signed with sdkconfig.release (see there).
+CONFIG_SECURE_SIGNED_APPS_NO_SECURE_BOOT=y
+CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME=y
+CONFIG_SECURE_SIGNED_ON_UPDATE_NO_SECURE_BOOT=y
+CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=n

@@ -187,4 +187,11 @@ bool factory_reset();
 // `esp_restart()`.
 bool clear_wifi_credentials();
 
+// The unit's own WiFi password, used whenever no password has been set
+// (new unit, after factory_reset() or clear_wifi_credentials()). Made from the
+// hardware RNG on first use and stored in the `cfb_id` namespace, which
+// factory_reset() does not touch. Format: see unit_password.hpp. False only
+// when NVS does not work.
+bool unit_password(std::string& out);
+
 }  // namespace config_store

@@ -181,8 +181,14 @@ StreamResult flash_from_stream(int total_bytes, ChunkReader read) {
 
     err = esp_ota_end(handle);
     if (err != ESP_OK) {
-        char msg[80];
-        std::snprintf(msg, sizeof(msg), "ota_end err=0x%x (image rejected)", err);
+        char msg[128];
+        // ESP_ERR_OTA_VALIDATE_FAILED covers a damaged file and, since signed
+        // updates (sdkconfig.defaults), a file not signed with the key of the
+        // running firmware.
+        std::snprintf(msg, sizeof(msg), "%s (ota_end err=0x%x)",
+                      err == ESP_ERR_OTA_VALIDATE_FAILED
+                          ? "file rejected: damaged, or not signed with this unit's release key"
+                          : "image rejected", err);
         r.error = msg;
         r.bytes_written = received;
         return r;

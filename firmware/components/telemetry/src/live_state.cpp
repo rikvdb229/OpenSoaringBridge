@@ -68,6 +68,11 @@ LiveState Telemetry::state() const {
     return state_;
 }
 
+bool Telemetry::airborne() const {
+    std::lock_guard<std::mutex> lk(mu_);
+    return state_.airborne;
+}
+
 LinkMode Telemetry::classify_link(std::int64_t now_us,
                                   bool bincom_in_progress,
                                   std::int64_t stale_us) const {

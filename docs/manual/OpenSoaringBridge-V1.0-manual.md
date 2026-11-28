@@ -5,10 +5,10 @@
 | | |
 |---|---|
 | Document number | OSB-MAN-001 |
-| Issue | 2 |
-| Date | 23 November 2026 |
+| Issue | 3 |
+| Date | 28 November 2026 |
 | Status | Draft for manufacturer review |
-| Applicability | Hardware `OSB V1.0`; firmware `open_soaring_bridge`, version `v1.0.0` or later |
+| Applicability | Hardware `OSB V1.0`; firmware `open_soaring_bridge`, version `v1.1.0` or later |
 | Regulatory reference | EASA CS-STAN Issue 4 (ED Decision 2022/009/R of 27 April 2022) |
 
 The OpenSoaringBridge is not certified equipment. It holds no ETSO authorisation and has not been tested to an aviation environmental or EMC standard. All information it provides is for situational awareness only.
@@ -21,6 +21,7 @@ The OpenSoaringBridge is not certified equipment. It holds no ETSO authorisation
 |---|---|---|
 | 1 | 23 November 2026 | Initial draft. |
 | 2 | 23 November 2026 | Document shortened and reformatted. ADS-B out through a transponder permitted under CS-SC005b Configuration 3 (section 3.3). Continued-airworthiness section and ICA template removed. |
+| 3 | 28 November 2026 | Firmware v1.1.0: each unit has its own WiFi password; applications cannot change the FLARM in flight; firmware updates must be signed (section 6). |
 
 ## Notices
 
@@ -233,7 +234,7 @@ CS-SC402c does not require a check flight. A short flight is nevertheless recomm
 
 **Power-on.** The unit starts when power is applied. The green indicator flashes slowly within a few seconds.
 
-**Portal.** Connect the portable device to the WiFi network `OpenSoaringBridge-XXXX`. The password of a new unit is `glider123` and is to be changed under Settings, Wi-Fi before the first flight. The portal opens automatically or at `http://192.168.4.1`. It has five pages: Traffic (radar view; a FLARM alarm occupies the full screen), Status (connections and their state), Task (declaration to the FLARM; Goto waypoint to the instruments), Flights (download from the FLARM) and Settings. Settings are saved with the bar at the bottom of the screen. Some changes restart the unit, which takes about 15 seconds. The portal is described page by page in the Portal Guide, OSB-MAN-002.
+**Portal.** Connect the portable device to the WiFi network `OpenSoaringBridge-XXXX`. Each unit has its own password, printed on the card supplied with it and shown under Settings, Wi-Fi. It may be changed there. The portal opens automatically or at `http://192.168.4.1`. It has five pages: Traffic (radar view; a FLARM alarm occupies the full screen), Status (connections and their state), Task (declaration to the FLARM; Goto waypoint to the instruments), Flights (download from the FLARM) and Settings. Settings are saved with the bar at the bottom of the screen. Some changes restart the unit, which takes about 15 seconds. The portal is described page by page in the Portal Guide, OSB-MAN-002.
 
 **Indicators.**
 
@@ -249,9 +250,11 @@ CS-SC402c does not require a check flight. A short flight is nevertheless recomm
 
 **Flight download, task declaration, FLARM configuration.** On the ground only. A flight download places the FLARM in its data transfer mode; traffic data resumes about one minute after the session is closed, when the FLARM has restarted. After a task declaration from the portal the unit restarts the FLARM, because a FLARM uses a new declaration only after a restart; traffic data resumes within about one minute. A Classic FLARM cannot report its declared task: the declaration is verified in the IGC file after the flight. A FLARM without the IGC option rejects a task declaration. FLARM settings are stored in the FLARM, not in the unit.
 
-**Firmware update.** On the ground only, under Settings, Firmware, from the portable device or from the microSD card. The unit must remain powered for at least one minute after the update. New firmware is accepted after it has run for 30 seconds; if power is removed earlier, the unit reverts to the previous firmware without notice. Settings are retained.
+In flight (10 seconds above 50 km/h, until 60 seconds below 10 km/h) the unit discards application commands that change FLARM settings, declare a task, restart the FLARM or start a flight download; queries and the Goto waypoint pass.
 
-**Recovery button** (recessed, marked RECOVERY). Lost password: with the unit on, hold for 10 seconds until both indicators are steady; the network name and password return to the factory values. Erase all settings: hold while applying power until red and green alternate (5 seconds).
+**Firmware update.** On the ground only, under Settings, Firmware, from the portable device or from the microSD card. The unit must remain powered for at least one minute after the update. New firmware is accepted after it has run for 30 seconds; if power is removed earlier, the unit reverts to the previous firmware without notice. Settings are retained. Only firmware signed with the key of the installed firmware is accepted; other firmware is installed over USB (project repository).
+
+**Recovery button** (recessed, marked RECOVERY). Lost password: with the unit on, hold for 10 seconds until both indicators are steady; the network name and password return to the unit's own values, those on its card. Erase all settings: hold while applying power until red and green alternate (5 seconds).
 
 **Applications.** Results of tests in November 2026 on an iPhone. To be re-checked after an application update.
 
@@ -341,14 +344,15 @@ Name, date, signature: ____________________
 7. Option B wiring, with a separately powered FLARM and a data-only cable.
 8. Short circuit on the FLARM cable (designed and simulated only).
 9. Compass safe distance.
-10. Operation with a USB extension: not tested. A microSD-to-SD extension has been used on one unit; its type and length are not recorded, and other cables have not been tested. After fitting, verify charging and the SD card (portal, Settings, SD card).
+10. Operation with a USB extension: not tested. A microSD-to-SD extension of unrecorded type has been used on one unit. After fitting, verify charging and the SD card (portal, Settings, SD card).
 11. Supply of position to a transponder: not tested with any transponder. The delay the unit adds to the position data has not been measured.
 12. Declaration read-back and flight download with a PowerFLARM, on the V1.0 hardware.
 13. The interpretation of CS-STAN in section 3, in particular section 3.3, is that of the manufacturer and has not been confirmed by EASA.
+14. Firmware v1.1.0 security functions, on a unit (tested on a computer only).
 
 **Bench tests completed, November 2026, first production units:** power-up and both regulators; FLARM link in both directions with a Classic FLARM (hardware 3.00, software 7.43); instrument ports from 4800 to 115200 baud; 25 simulated aircraft into a low-speed port (traffic omitted, position and alarm sentences retained); USB socket with a portable device and with a short circuit for 10 seconds; firmware update by WiFi and from microSD, including reversion to the previous firmware; XCSoar by WiFi and SeeYou Navigator by Bluetooth on an iPhone; task declaration to a Classic FLARM with IGC option (software 7.4.3) from the portal, XCSoar and SeeYou Navigator, and flight download from it; LX160 on INSTR1 (position to the LX160, its data to XCSoar, Goto waypoint from the portal and from XCSoar); 7.5 hours of continuous operation in the enclosure at room temperature without restart, unit temperature 35 °C to 44 °C.
 
-*FLARM is a registered trademark of FLARM Technology Ltd. XCSoar, SeeYou Navigator and LX160 are named to describe compatibility only.*
+*FLARM is a registered trademark of FLARM Technology Ltd. Other product names describe compatibility only.*
 
 <!-- pagebreak -->
 

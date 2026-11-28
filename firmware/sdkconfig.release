@@ -1,0 +1,13 @@
+# Signs the firmware during the build, for releases. Add it once to a build
+# directory with:
+#   idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.release" reconfigure
+# (delete sdkconfig first if it already exists). The path is relative to firmware/.
+# The key never goes in this repository. Lose it and every unit needs one USB
+# flash before it accepts updates signed with a new key.
+#
+# Building your own firmware? Make your own key with
+#   espsecure generate-signing-key --version 2 --scheme rsa3072 my_key.pem
+# and point the path below at it. A unit then accepts updates signed with the
+# key of the firmware it runs.
+CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=y
+CONFIG_SECURE_BOOT_SIGNING_KEY="../../OpenSoaringBridge-signing/osb_release_key.pem"

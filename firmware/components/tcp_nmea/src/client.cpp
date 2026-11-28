@@ -10,6 +10,7 @@
 #include "bincom/constants.hpp"
 #include "bincom/frame_watch.hpp"
 #include "flarm_session/session.hpp"
+#include "port_config/app_link.hpp"
 #include "session_manager/manager.hpp"
 
 namespace tcp_nmea {
@@ -257,7 +258,9 @@ void TcpClient::reader_loop() {
         // The NMEA accumulator silently drops non-`$` accumulated bytes
         // when a line terminator arrives, so junk preamble doesn't poison
         // anything.
-        if (buf[0] == bincom::START_FRAME) {
+        // Never in flight: the FLARM sends no traffic data in binary mode.
+        if (buf[0] == bincom::START_FRAME
+                && port_config::app_may_start_binary(port_config::airborne())) {
             run_passthrough_session(buf, static_cast<std::size_t>(n));
         } else {
             run_nmea_inbound(buf, static_cast<std::size_t>(n));
@@ -436,7 +439,8 @@ void TcpClient::run_nmea_inbound(const std::uint8_t* initial,
         for (std::size_t i = 0; i < len; ++i) {
             if (acc.empty() && data[i] == bincom::START_FRAME && passthrough_mgr_
                     && pflax_us != 0
-                    && esp_timer_get_time() - pflax_us < PFLAX_ARM_US) {
+                    && esp_timer_get_time() - pflax_us < PFLAX_ARM_US
+                    && port_config::app_may_start_binary(port_config::airborne())) {
                 return i;
             }
             const char c = static_cast<char>(data[i]);

@@ -1,10 +1,12 @@
 #include "config_store/config_store.hpp"
+#include "config_store/unit_password.hpp"
 
 #include <array>
 #include <cstdio>
 #include <cstring>
 
 #include <esp_log.h>
+#include <esp_random.h>
 #include <nvs.h>
 #include <nvs_flash.h>
 
@@ -31,6 +33,13 @@ constexpr char SD_LAST_SHA_KEY[]    = "sd_last_sha";
 constexpr char UART1_TRACE_KEY[]    = "uart1_trace";
 constexpr char CHARGE_ENABLED_KEY[] = "chg_en";
 constexpr char LED_MODE_KEY[]       = "led_mode";
+// The unit's own WiFi password lives in its own namespace, so factory_reset()
+// (which erases cfb_cfg) keeps it. Only a full flash erase makes a new one.
+constexpr char ID_NS[]             = "cfb_id";
+constexpr char UNIT_PASS_KEY[]     = "ap_pass";
+// Every unit shared this password before v5. Kept only for units that were
+// already using it, so an update does not lock their owner out.
+constexpr char LEGACY_SHARED_PASS[] = "glider123";
 
 // NVS string entries are bounded (~4 KB by default). One task with the
 // per-task waypoint cap (32) and 64-char names fits in <2 KB. Keep this
@@ -65,7 +74,7 @@ bool nvs_ready_ = false;
 // rev d EN line). migrate_v2_to_v3 stores the default (on).
 // v4 (2026-11-11) adds `led_mode`, the status/WiFi LED brightness (0 = on,
 // 1 = dim, 2 = off). migrate_v3_to_v4 stores the default (on).
-constexpr std::uint32_t kCurrentSchemaVersion = 4;
+constexpr std::uint32_t kCurrentSchemaVersion = 5;
 
 struct Migration {
     std::uint32_t from;
@@ -144,15 +153,42 @@ bool migrate_v3_to_v4(nvs_handle_t h) {
     return true;
 }
 
+// Units updated from v4 that never had their WiFi password changed were on the
+// shared default, glider123. Store it explicitly, so the update does not switch
+// them to the new per-unit password behind the owner's back. A factory reset or
+// the recovery button then moves them to the unit's own password. Units whose
+// owner set a password keep it, as before.
+bool migrate_v4_to_v5(nvs_handle_t h) {
+    std::size_t len = 0;
+    esp_err_t err = nvs_get_str(h, WIFI_PASS_KEY, nullptr, &len);
+    if (err == ESP_OK) {
+        ESP_LOGI(TAG, "migrate v4->v5: WiFi password already set, kept");
+        return true;
+    }
+    if (err != ESP_ERR_NVS_NOT_FOUND) {
+        ESP_LOGE(TAG, "migrate v4->v5: nvs_get_str(%s) err=%d", WIFI_PASS_KEY, err);
+        return false;
+    }
+    err = nvs_set_str(h, WIFI_PASS_KEY, LEGACY_SHARED_PASS);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "migrate v4->v5: nvs_set_str(%s) err=%d", WIFI_PASS_KEY, err);
+        return false;
+    }
+    ESP_LOGW(TAG, "migrate v4->v5: kept the old shared WiFi password; "
+                  "the recovery button switches to the unit's own password");
+    return true;
+}
+
 // Migrations run in order: each entry advances `from` -> `to`. To add one,
 // bump kCurrentSchemaVersion and append `{N, N+1, migrate_vN_to_vNp1}`.
 // The migrate fn may nvs_set_*/nvs_erase_key on the open handle but must
 // NOT call nvs_commit() — run_migrations() commits once per step so a
 // crash leaves the version stamp consistent with the data.
-constexpr std::array<Migration, 3> kMigrations{{
+constexpr std::array<Migration, 4> kMigrations{{
     {1, 2, &migrate_v1_to_v2},
     {2, 3, &migrate_v2_to_v3},
     {3, 4, &migrate_v3_to_v4},
+    {4, 5, &migrate_v4_to_v5},
 }};
 
 // Run pending migrations against the cfb_cfg namespace. On entry, NVS is
@@ -680,6 +716,45 @@ bool clear_wifi_credentials() {
         return false;
     }
     ESP_LOGW(TAG, "WiFi credentials cleared — AP falls back to the default SSID/password");
+    return true;
+}
+
+bool unit_password(std::string& out) {
+    static std::string cached;
+    if (!cached.empty()) {
+        out = cached;
+        return true;
+    }
+    if (!nvs_ready_) return false;
+    nvs_handle_t h = 0;
+    if (nvs_open(ID_NS, NVS_READWRITE, &h) != ESP_OK) return false;
+    char buf[32] = {};
+    std::size_t len = sizeof(buf);
+    esp_err_t err = nvs_get_str(h, UNIT_PASS_KEY, buf, &len);
+    if (err == ESP_OK && is_unit_password(buf)) {
+        cached = buf;
+    } else {
+        // First boot (or a full flash erase): make one. esp_fill_random is the
+        // hardware RNG; it is a true random source once the radio runs, and the
+        // bootloader seeds it from SAR ADC noise before that.
+        std::string pass;
+        while (pass.empty()) {
+            std::uint8_t random[kUnitPasswordRandomBytes];
+            esp_fill_random(random, sizeof(random));
+            pass = format_unit_password(random, sizeof(random));
+        }
+        err = nvs_set_str(h, UNIT_PASS_KEY, pass.c_str());
+        if (err == ESP_OK) err = nvs_commit(h);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "unit_password: store err=%d", err);
+            nvs_close(h);
+            return false;
+        }
+        ESP_LOGW(TAG, "unit_password: made a new WiFi password for this unit");
+        cached = pass;
+    }
+    nvs_close(h);
+    out = cached;
     return true;
 }
 

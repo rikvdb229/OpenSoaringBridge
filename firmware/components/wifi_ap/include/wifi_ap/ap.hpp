@@ -8,7 +8,10 @@ namespace wifi_ap {
 
 struct Config {
     std::string ssid           = "OpenSoaringBridge";  // base; app_main appends a MAC suffix when no pilot override
-    std::string password       = "glider123";   // ≥ 8 chars for WPA2-PSK
+    // ≥ 8 chars for WPA2-PSK. app_main replaces it with the unit's own
+    // password (config_store::unit_password()); this value is only used when
+    // NVS does not work at all, so the AP is never open by accident.
+    std::string password       = "glider123";
     std::uint8_t channel       = 6;
     std::uint8_t max_connection = 4;
     bool        open_auth      = false;         // true = open AP (captive-portal mode)

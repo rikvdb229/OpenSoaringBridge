@@ -23,7 +23,8 @@ Power it from the 12 V glider supply → connect the FLARM with a standard RJ45 
 - **DISPLAY socket:** a receive-only tap of the FLARM data, so a FLARM display works with or without the bridge's processor
 - **USB-A socket** that charges a phone (about 1 A, current-limited, switchable)
 - **microSD slot** for downloaded flights and firmware files
-- Firmware update over WiFi or from the SD card, with automatic return to the previous version if the new one does not run
+- Firmware update over WiFi or from the SD card, signed releases only, with automatic return to the previous version if the new one does not run
+- Each unit has its own WiFi password; in flight, apps cannot change the FLARM's settings
 - Can feed the FLARM's position to a Mode S transponder (untested; see the manual, section 3.3)
 
 ## Hardware
@@ -97,6 +98,10 @@ The image is `firmware/build/open_soaring_bridge.bin`. The default configuration
 To flash a board over USB, slide the switch inside the enclosure to **P**, connect the USB-A socket to the PC with an A-to-A cable, flash, and slide it back to **R**. After the first flash, updates go over WiFi or the SD card.
 
 Unit tests that run on a PC are in `firmware/host_tests/` and build with plain CMake; they need no IDF.
+
+**Signed updates.** A unit accepts a firmware update over WiFi or from the SD card only when the file is signed with the same key as the firmware it runs. Official releases are signed with the project's release key, which is not in this repository. A plain `idf.py build` gives an unsigned image, which installs over USB as above. To update your own builds without USB, make your own key and sign with it: see [firmware/sdkconfig.release](firmware/sdkconfig.release). Once a unit runs your signed build, it accepts updates signed with your key only; a USB flash changes that again.
+
+**WiFi password.** On first start a unit makes its own password from the chip's random number generator and keeps it through updates, factory resets and the recovery button. It is printed on the USB console at every start and shown under Settings, Wi-Fi. Only a full flash erase makes a new one.
 
 ## Documents
 

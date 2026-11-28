@@ -309,7 +309,7 @@ const MOCK_STATE = {
     { name:"Saint-Crépin Local",   waypoints:["Saint-Crépin","Sisteron (LFNS)","Gap-Tallard (LFNA)","Saint-Crépin"] },
     { name:"Mont Blanc Triangle",  waypoints:["Saint-Crépin","Mont Blanc (summit)","Briançon","Saint-Crépin"] },
   ],
-  config: { wifi:{ssid:"OpenSoaringBridge-1A2B"}, firmware:{version:"v1.3.2"},
+  config: { wifi:{ssid:"OpenSoaringBridge-1A2B", unit_pass:"K7RX-9QMH-4TPA"}, firmware:{version:"v1.3.2"},
             ble:{enabled:true, include_lx:false, name:"FLARM-OSB-1A2B", addr:"48:27:e2:00:1a:2b"},
             leds:{mode:"on"}, charge:{enabled:true},
             nav_target:{name:"SISTERON", lat:44.2885, lon:5.9297, active:true} },
@@ -920,8 +920,9 @@ async function loadDeviceConfig(){
   deviceConfig = c;
   if (c.wifi && c.wifi.ssid && !SaveBar.dirty('wifi').length) {
     $('#d-ssid').value = c.wifi.ssid;
-    $('#d-pass').value = '';   // the bridge never returns the password
+    $('#d-pass').value = '';   // the bridge never returns the password in use
     renderSsid(c.wifi.ssid);
+    if (c.wifi.unit_pass) setText('d-unit-pass', c.wifi.unit_pass);
     SaveBar.rebase('wifi');
   }
   if (c.ble && !SaveBar.dirty('ble').length) {
@@ -4532,7 +4533,7 @@ async function boot(){
 
   const frBtn = $('#btn-factory-reset');
   if (frBtn) frBtn.addEventListener('click', async ()=>{
-    if (!await openConfirm({title:'Factory reset?', body:'Clears the bridge\'s Wi-Fi, port and Bluetooth settings and restarts it. Join the network OpenSoaringBridge-XXXX (password glider123) afterwards. Nothing on the FLARM changes.', okLabel:'factory reset', danger:true, hold:true})) return;
+    if (!await openConfirm({title:'Factory reset?', body:'Clears the bridge\'s Wi-Fi, port and Bluetooth settings and restarts it. Join the network OpenSoaringBridge-XXXX afterwards, with the unit\'s own password (Settings, Wi-Fi, and the unit\'s card). Nothing on the FLARM changes.', okLabel:'factory reset', danger:true, hold:true})) return;
     try {
       await api('POST','/api/config/factory-reset');
       say('Factory reset; restarting…','ok');
