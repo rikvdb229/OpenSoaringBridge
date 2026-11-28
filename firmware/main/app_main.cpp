@@ -632,17 +632,9 @@ extern "C" void app_main(void) {
         if (config_store::load_wifi_ssid(ssid) && !ssid.empty() && ssid.size() <= 32) {
             wcfg.ssid = ssid;
         } else {
-            // No pilot override: make the default SSID unique per device so two
-            // bridges in range don't collide. Suffix = last 2 bytes of the
-            // softAP MAC, e.g. "OpenSoaringBridge-8D3A". esp_read_mac reads
-            // efuse and needs no WiFi init, so it's safe here pre-start().
-            std::uint8_t mac[6] = {};
-            if (esp_read_mac(mac, ESP_MAC_WIFI_SOFTAP) == ESP_OK) {
-                char suffix[5];
-                std::snprintf(suffix, sizeof(suffix), "%02X%02X", mac[4], mac[5]);
-                wcfg.ssid += "-";
-                wcfg.ssid += suffix;
-            }
+            // No pilot override: the unit's own name, unique per device so two
+            // bridges in range don't collide (MAC suffix, see wifi_ap::default_ssid).
+            wcfg.ssid = wifi_ap::default_ssid();
         }
         // Default: the unit's own password, made once from the hardware RNG and
         // kept through factory reset and the recovery button. Printed on the

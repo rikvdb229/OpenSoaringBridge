@@ -57,6 +57,10 @@ esp_err_t HttpApi::config_handler(httpd_req_t* req) {
             out.append(R"(,"unit_pass":)");
             append_json_string(out, unit_pass);
         }
+        // The unit's own network name, for the label: a name set in the portal
+        // is gone again after a factory reset or the recovery button.
+        out.append(R"(,"unit_ssid":)");
+        append_json_string(out, wifi_ap::default_ssid());
         char buf[160];
         std::snprintf(buf, sizeof(buf),
                       R"(,"clients":%u},)",

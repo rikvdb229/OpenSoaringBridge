@@ -34,7 +34,7 @@ f.style.zoom = z; f.style.height = (innerHeight / z) + 'px';
 f.src = 'portal.html' + location.hash;</script>""" % (WIDTH, WIDTH)
 # page (the #hash) and the height in CSS pixels to show, from the top of the page
 PAGES = [("traffic", 780), ("status", 880), ("task", 900), ("flights", 600), ("settings", 900),
-         ("ports", 760), ("wifi", 600), ("ble", 600), ("flarmcfg", 900), ("library", 760),
+         ("ports", 760), ("wifi", 980), ("ble", 600), ("flarmcfg", 900), ("library", 760),
          ("sd", 600), ("charge", 600), ("display", 600), ("firmware", 900), ("live", 780), ("rf", 900)]
 
 

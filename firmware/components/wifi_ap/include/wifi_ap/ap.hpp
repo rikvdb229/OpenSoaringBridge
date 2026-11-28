@@ -17,6 +17,11 @@ struct Config {
     bool        open_auth      = false;         // true = open AP (captive-portal mode)
 };
 
+// The unit's own network name: "OpenSoaringBridge-" + the last two bytes of
+// the softAP MAC, e.g. "OpenSoaringBridge-8D3A". Used when no name has been
+// set, and printed on the unit's label. Reads eFuse; safe before start().
+std::string default_ssid();
+
 // Initialises NVS, TCP/IP stack, event loop, and WiFi AP with the given
 // config. Blocks until WiFi is started. Safe to call once per boot.
 void start(const Config& cfg);

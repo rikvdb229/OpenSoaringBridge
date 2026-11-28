@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cstdio>
 #include <cstring>
 
 #include <esp_event.h>
@@ -13,6 +14,17 @@
 #include <nvs_flash.h>
 
 namespace wifi_ap {
+
+std::string default_ssid() {
+    std::string ssid = Config{}.ssid;
+    std::uint8_t mac[6] = {};
+    if (esp_read_mac(mac, ESP_MAC_WIFI_SOFTAP) == ESP_OK) {
+        char suffix[6];
+        std::snprintf(suffix, sizeof(suffix), "-%02X%02X", mac[4], mac[5]);
+        ssid += suffix;
+    }
+    return ssid;
+}
 
 namespace {
 

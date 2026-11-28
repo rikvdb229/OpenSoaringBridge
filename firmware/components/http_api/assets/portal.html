@@ -610,10 +610,18 @@
     </div>
   </div>
   <div class="card">
-    <div class="card-head"><h2>This unit's own password</h2></div>
+    <div class="card-head"><h2>This unit's own network</h2></div>
     <div class="card-body">
-      <p class="mono" id="d-unit-pass">—</p>
-      <p class="note">As on the label under the unit. The bridge returns to this network name and password after a factory reset, or when the RECOVERY button is held for 10 seconds.</p>
+      <div class="unit-wifi">
+        <div class="unit-qr" id="d-unit-qr" aria-label="QR code that joins this unit's own network"></div>
+        <div>
+          <div class="lab">Network</div><p class="mono" id="d-unit-ssid">—</p>
+          <div class="lab">Password</div><p class="mono" id="d-unit-pass">—</p>
+        </div>
+      </div>
+      <p class="note">As on the label under the unit. A phone joins by scanning the code. The bridge returns to this network name and password after a factory reset, or when the RECOVERY button is held for 10 seconds.</p>
+      <div class="btn-row"><button type="button" class="btn" id="btn-print-label" disabled>Print label</button></div>
+      <p class="note">Prints a label of 45 × 22 mm with the code, for the flat area under the unit. Use a browser such as Safari or Chrome; the sign-in window cannot print.</p>
     </div>
   </div>
 </section>

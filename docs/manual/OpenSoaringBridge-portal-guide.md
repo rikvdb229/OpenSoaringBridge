@@ -94,7 +94,7 @@ Settings are not applied when they are changed. A bar appears at the bottom of t
 
 | Page | Content |
 |---|---|
-| Wi-Fi | Network name and password. Applying a change restarts the unit; devices must then join the new network. The page also shows the unit's own password: the one on its label, which returns after a factory reset or the recovery button. |
+| Wi-Fi | Network name and password. Applying a change restarts the unit; devices must then join the new network. The page also shows the unit's own network name and password, those on its label, with a QR code that joins the network; "Print label" prints the 45 × 22 mm label. They return after a factory reset or the recovery button. |
 | Bluetooth | Bluetooth on or off, and whether instrument data is included. Applications find the unit as `FLARM-OSB-XXXX`. |
 | Libraries | Pilots, waypoints, tasks and the aircraft database used on the Task and Traffic pages. Each list can be imported from and exported to a file or the microSD card. |
 | SD card | State and free space of the microSD card. |

@@ -309,7 +309,7 @@ const MOCK_STATE = {
     { name:"Saint-Crépin Local",   waypoints:["Saint-Crépin","Sisteron (LFNS)","Gap-Tallard (LFNA)","Saint-Crépin"] },
     { name:"Mont Blanc Triangle",  waypoints:["Saint-Crépin","Mont Blanc (summit)","Briançon","Saint-Crépin"] },
   ],
-  config: { wifi:{ssid:"OpenSoaringBridge-1A2B", unit_pass:"K7RX-9QMH-4TPA"}, firmware:{version:"v1.3.2"},
+  config: { wifi:{ssid:"OpenSoaringBridge-1A2B", unit_ssid:"OpenSoaringBridge-1A2B", unit_pass:"K7RX-9QMH-4TPA"}, firmware:{version:"v1.3.2"},
             ble:{enabled:true, include_lx:false, name:"FLARM-OSB-1A2B", addr:"48:27:e2:00:1a:2b"},
             leds:{mode:"on"}, charge:{enabled:true},
             nav_target:{name:"SISTERON", lat:44.2885, lon:5.9297, active:true} },
@@ -573,6 +573,248 @@ function say(msg, kind=''){
   clearTimeout(toastTO);
   toastTO = setTimeout(()=>{ toast.className='toast '+kind;}, 2400);
 }
+
+/* ——— QR code (WiFi label) ———
+   A small QR encoder for the Wi-Fi page: byte mode, error correction level M,
+   versions 1 to 10 (up to 213 bytes), best of the eight masks. Written here
+   because the portal runs without internet and cannot load a library. Follows
+   ISO/IEC 18004; checked by decoding its output with OpenCV for every version.
+   qrMatrix(text) returns rows of booleans (true = dark), without quiet zone. */
+const QR = (() => {
+  const ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];   // level M
+  const NUM_BLOCKS    = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];             // level M
+  const FORMAT_M = 0;                                                 // ECL bits of M
+
+  const rawModules = v => {
+    let r = (16 * v + 128) * v + 64;
+    if (v >= 2) {
+      const n = Math.floor(v / 7) + 2;
+      r -= (25 * n - 10) * n - 55;
+      if (v >= 7) r -= 36;
+    }
+    return r;
+  };
+  const dataCodewords = v => Math.floor(rawModules(v) / 8) - ECC_PER_BLOCK[v] * NUM_BLOCKS[v];
+
+  const gfMul = (x, y) => {
+    let z = 0;
+    for (let i = 7; i >= 0; i--) {
+      z = (z << 1) ^ ((z >>> 7) * 0x11D);
+      z ^= ((y >>> i) & 1) * x;
+    }
+    return z;
+  };
+  const rsDivisor = degree => {
+    const r = new Array(degree).fill(0);
+    r[degree - 1] = 1;
+    let root = 1;
+    for (let i = 0; i < degree; i++) {
+      for (let j = 0; j < r.length; j++) {
+        r[j] = gfMul(r[j], root);
+        if (j + 1 < r.length) r[j] ^= r[j + 1];
+      }
+      root = gfMul(root, 0x02);
+    }
+    return r;
+  };
+  const rsRemainder = (data, div) => {
+    const r = new Array(div.length).fill(0);
+    for (const b of data) {
+      const f = b ^ r.shift();
+      r.push(0);
+      div.forEach((c, i) => { r[i] ^= gfMul(c, f); });
+    }
+    return r;
+  };
+
+  const alignPositions = (v, size) => {
+    if (v === 1) return [];
+    const n = Math.floor(v / 7) + 2;
+    const step = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2;
+    const r = [6];
+    for (let pos = size - 7; r.length < n; pos -= step) r.splice(1, 0, pos);
+    return r;
+  };
+
+  const MASKS = [
+    (x, y) => (x + y) % 2 === 0,
+    (x, y) => y % 2 === 0,
+    (x, y) => x % 3 === 0,
+    (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+    (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0,
+    (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0,
+  ];
+
+  // Penalty score (ISO 18004 §7.8.3): runs, 2x2 blocks, finder-like
+  // patterns, dark/light balance. Lower is easier to scan.
+  function penalty(m) {
+    const n = m.length;
+    let p = 0;
+    const lines = [];
+    for (let y = 0; y < n; y++) lines.push(m[y]);
+    for (let x = 0; x < n; x++) lines.push(m.map(row => row[x]));
+    for (const line of lines) {
+      let run = 1;
+      for (let i = 1; i <= n; i++) {
+        if (i < n && line[i] === line[i - 1]) { run++; continue; }
+        if (run >= 5) p += run - 2;
+        run = 1;
+      }
+      const s = line.map(b => (b ? '1' : '0')).join('');
+      for (const pat of ['10111010000', '00001011101']) {
+        for (let i = s.indexOf(pat); i >= 0; i = s.indexOf(pat, i + 1)) p += 40;
+      }
+    }
+    for (let y = 0; y < n - 1; y++) {
+      for (let x = 0; x < n - 1; x++) {
+        const c = m[y][x];
+        if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) p += 3;
+      }
+    }
+    const dark = m.reduce((a, row) => a + row.filter(Boolean).length, 0);
+    p += Math.floor(Math.abs(dark * 20 - n * n * 10) / (n * n)) * 10;
+    return p;
+  }
+
+  function encode(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let v = 1;
+    for (; v <= 10; v++) {
+      const countBits = v <= 9 ? 8 : 16;
+      if (4 + countBits + bytes.length * 8 <= dataCodewords(v) * 8) break;
+    }
+    if (v > 10) throw new Error('text too long for a QR code');
+    const countBits = v <= 9 ? 8 : 16;
+    const capacity = dataCodewords(v) * 8;
+
+    // Data bits: byte mode, count, bytes, terminator, pad to bytes, pad codewords.
+    const bits = [];
+    const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(0b0100, 4);
+    put(bytes.length, countBits);
+    bytes.forEach(b => put(b, 8));
+    put(0, Math.min(4, capacity - bits.length));
+    put(0, (8 - bits.length % 8) % 8);
+    for (let pad = 0xEC; bits.length < capacity; pad ^= 0xEC ^ 0x11) put(pad, 8);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
+    }
+
+    // Split into blocks, add error correction, interleave.
+    const nb = NUM_BLOCKS[v], ecLen = ECC_PER_BLOCK[v];
+    const raw = Math.floor(rawModules(v) / 8);
+    const numShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+    const div = rsDivisor(ecLen);
+    const blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) {
+      const dat = data.slice(k, k + shortLen - ecLen + (i < numShort ? 0 : 1));
+      k += dat.length;
+      const ecc = rsRemainder(dat, div);
+      if (i < numShort) dat.push(0);
+      blocks.push(dat.concat(ecc));
+    }
+    const codewords = [];
+    for (let i = 0; i < blocks[0].length; i++) {
+      blocks.forEach((b, j) => { if (i !== shortLen - ecLen || j >= numShort) codewords.push(b[i]); });
+    }
+
+    // Function patterns.
+    const size = v * 4 + 17;
+    const mod = Array.from({ length: size }, () => new Array(size).fill(false));
+    const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+    const set = (x, y, dark) => { mod[y][x] = dark; fn[y][x] = true; };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]]) {
+      for (let dy = -4; dy <= 4; dy++) {
+        for (let dx = -4; dx <= 4; dx++) {
+          const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+          if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4);
+        }
+      }
+    }
+    const al = alignPositions(v, size);
+    al.forEach((ax, i) => al.forEach((ay, j) => {
+      const last = al.length - 1;
+      if ((i === 0 && j === 0) || (i === 0 && j === last) || (i === last && j === 0)) return;
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      }
+    }));
+    const drawFormat = mask => {
+      const d = (FORMAT_M << 3) | mask;
+      let r = d;
+      for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = ((d << 10) | r) ^ 0x5412;
+      const bit = i => ((b >>> i) & 1) === 1;
+      for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+      set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+      for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+      set(8, size - 8, true);
+    };
+    drawFormat(0);  // reserve the area
+    if (v >= 7) {
+      let r = v;
+      for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+      const b = (v << 12) | r;
+      for (let i = 0; i < 18; i++) {
+        const dark = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3);
+        set(a, c, dark); set(c, a, dark);
+      }
+    }
+
+    // Data in the zigzag.
+    let i = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) {
+        for (let j = 0; j < 2; j++) {
+          const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+          if (!fn[y][x] && i < codewords.length * 8) {
+            mod[y][x] = ((codewords[i >>> 3] >>> (7 - (i & 7))) & 1) === 1;
+            i++;
+          }
+        }
+      }
+    }
+
+    // Best mask.
+    let best = null, bestScore = Infinity;
+    for (let mk = 0; mk < 8; mk++) {
+      const m = mod.map((row, y) => row.map((dark, x) => (!fn[y][x] && MASKS[mk](x, y) ? !dark : dark)));
+      const saved = mod.map(r => r.slice());
+      for (let y = 0; y < size; y++) mod[y] = m[y];
+      drawFormat(mk);
+      const score = penalty(mod);
+      if (score < bestScore) { bestScore = score; best = mod.map(r => r.slice()); }
+      for (let y = 0; y < size; y++) mod[y] = saved[y];
+    }
+    return best;
+  }
+
+  // WiFi join text; \ ; , : " are escaped as the format requires.
+  const wifiText = (ssid, pass) => {
+    const esc = s => String(s).replace(/([\\;,:"])/g, '\\$1');
+    return `WIFI:T:WPA;S:${esc(ssid)};P:${esc(pass)};;`;
+  };
+
+  // SVG with a 4-module quiet zone; `mm` sets the printed size.
+  const svg = (matrix, mm) => {
+    const n = matrix.length + 8;
+    let d = '';
+    matrix.forEach((row, y) => row.forEach((dark, x) => { if (dark) d += `M${x + 4} ${y + 4}h1v1h-1z`; }));
+    const dim = mm ? `width="${mm}mm" height="${mm}mm"` : 'width="100%" height="100%"';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" ${dim} shape-rendering="crispEdges">`
+         + `<rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  };
+
+  return { encode, wifiText, svg };
+})();
+
 
 /* ——— modal helpers (replace native confirm() / prompt()) ———————————————
    Built on the platform <dialog> element (#confirm-modal in portal.html)
@@ -914,6 +1156,47 @@ async function loadCapabilities(){
 /* DEVICE CONFIG — GET /api/config: Wi-Fi name, Bluetooth, LEDs, charging,
    the bridge's Goto and the firmware version. Fills the Wi-Fi, Bluetooth,
    Display and Goto pages and takes their values as the save-bar baseline. */
+/* The unit's own network (Settings > Wi-Fi): name, password, a QR code that
+   joins it, and a printable 45 x 22 mm label for under the unit. */
+function renderUnitWifi(ssid, pass){
+  const btn = $('#btn-print-label');
+  if (!ssid || !pass) { if (btn) btn.disabled = true; return; }
+  setText('d-unit-ssid', ssid);
+  setText('d-unit-pass', pass);
+  let matrix;
+  try { matrix = QR.encode(QR.wifiText(ssid, pass)); } catch (e) { return; }
+  const box = document.getElementById('d-unit-qr');
+  if (box) box.innerHTML = QR.svg(matrix);
+  let label = document.getElementById('wifi-label');
+  if (!label) {
+    label = document.createElement('div');
+    label.id = 'wifi-label';
+    document.body.appendChild(label);
+  }
+  label.innerHTML = `<div class="wl-qr">${QR.svg(matrix, 19)}</div>`
+    + '<div class="wl-txt"><b>WiFi</b><span></span><b>Password</b><span class="wl-pass"></span></div>';
+  const spans = label.querySelectorAll('.wl-txt span');
+  // The name may break after its dash, never inside a word.
+  ssid.split(/(?<=-)/).forEach((part, i) => {
+    if (i) spans[0].append(document.createElement('wbr'));
+    spans[0].append(part);
+  });
+  spans[1].textContent = pass;
+  if (btn) btn.disabled = false;
+}
+
+function printWifiLabel(){
+  document.body.classList.add('print-label');
+  const done = () => { document.body.classList.remove('print-label'); window.removeEventListener('afterprint', done); document.removeEventListener('pointerdown', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+  // Browsers without afterprint: the next touch on the page ends it.
+  setTimeout(() => document.addEventListener('pointerdown', done, { once: true }), 0);
+}
+document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'btn-print-label') printWifiLabel();
+});
+
 async function loadDeviceConfig(){
   let c;
   try { c = await api('GET','/api/config'); } catch(e){ return; }
@@ -922,7 +1205,7 @@ async function loadDeviceConfig(){
     $('#d-ssid').value = c.wifi.ssid;
     $('#d-pass').value = '';   // the bridge never returns the password in use
     renderSsid(c.wifi.ssid);
-    if (c.wifi.unit_pass) setText('d-unit-pass', c.wifi.unit_pass);
+    renderUnitWifi(c.wifi.unit_ssid, c.wifi.unit_pass);
     SaveBar.rebase('wifi');
   }
   if (c.ble && !SaveBar.dirty('ble').length) {

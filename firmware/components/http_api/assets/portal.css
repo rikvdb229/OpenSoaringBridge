@@ -768,3 +768,25 @@ body.has-savebar .toast{ bottom:calc(var(--tabbar-h) + 80px + env(safe-area-inse
 .pilot-row > input:focus{ background:var(--surface-2); outline:none; }
 .pilot-rm{ flex:0 0 52px; border:0; border-left:1px solid var(--border); background:transparent; color:var(--text-3); font-size:24px; cursor:pointer; }
 .pilot-rm:active{ color:var(--danger); background:var(--surface-2); }
+
+/* Unit WiFi card and its printed label (Settings > Wi-Fi) */
+.unit-wifi{ display:flex; gap:16px; align-items:center; margin-bottom:8px; }
+.unit-qr{ flex:0 0 124px; width:124px; height:124px; }
+.unit-qr svg{ display:block; border-radius:6px; }
+.unit-wifi .lab{ color:var(--text-3); font-size:13px; }
+.unit-wifi p{ margin:0 0 8px; font-size:14px; overflow-wrap:anywhere; }
+#wifi-label{ display:none; }
+@media print{
+  @page{ size:45mm 22mm; margin:0; }
+  html:has(body.print-label), body.print-label{ margin:0 !important; padding:0 !important;
+    min-height:0 !important; height:22mm !important; overflow:hidden !important; background:#fff !important; }
+  body.print-label > *:not(#wifi-label){ display:none !important; }
+  body.print-label #wifi-label{ display:flex; width:45mm; height:22mm; box-sizing:border-box;
+    padding:1mm; gap:1mm; align-items:center; background:#fff; color:#000;
+    font-family:Arial, Helvetica, sans-serif; break-inside:avoid; }
+  #wifi-label .wl-qr{ flex:0 0 19mm; height:19mm; }
+  #wifi-label .wl-txt{ font-size:6.5pt; line-height:1.2; min-width:0; }
+  #wifi-label .wl-txt b{ display:block; font-size:5.5pt; text-transform:uppercase; letter-spacing:.03em; }
+  #wifi-label .wl-txt span{ display:block; margin-bottom:.8mm; }
+  #wifi-label .wl-txt .wl-pass{ font-family:Consolas, "Courier New", monospace; font-size:7pt; white-space:nowrap; }
+}

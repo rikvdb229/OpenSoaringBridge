@@ -122,10 +122,12 @@ Only signed releases are accepted. To build the firmware yourself, see the
 1. Fit the lid and drive the four M2×10 screws by hand. Each screw must drop through its
    hole: if it does not, clear the hole with the 2.5 mm drill. Never force a screw, or the
    pillar splits along its layers.
-2. Print the WiFi label, about 45 × 22 mm, with the network name, the password and a QR code
-   of at least 18 mm that joins the network. The QR code holds the text
+2. Print the WiFi label. Power the unit with 12 V, join its network with the noted
+   password, open the portal in Safari or Chrome (not the sign-in window) and go to
+   Settings, Wi-Fi, **Print label**. It prints 45 × 22 mm: the network name, the password
+   and a QR code that phones scan to join. Choose the label size in the print dialog, or
+   print on A4 and cut it out. Any other label tool works too: the QR code holds the text
    `WIFI:T:WPA;S:OpenSoaringBridge-XXXX;P:XXXX-XXXX-XXXX;;` with your unit's values.
-   Phones join the network by scanning it.
 3. Clean the underside with water and stick the label in the flat area between the ears.
 4. Keep a copy of the password elsewhere, for example in your password manager. With the
    ears mounted the underside faces the bracket and cannot be read.
