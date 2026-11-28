@@ -399,6 +399,9 @@ if __name__ == "__main__":
     # Print plates: base floor-down, lid top-down, ears with the counterbores up.
     plate_3mf(OUT / "enclosure_plate.3mf", [("base", base), ("lid", flipped(lid))])
     plate_3mf(OUT / "lid_plate.3mf", [("lid", flipped(lid))])     # a new lid on a printed base
+    # Three boxes: they fit one P1S plate with the 5 mm brim (bambu_plates.py arranges them)
+    plate_3mf(OUT / "enclosure_plate_x3.3mf", [(f"base_{i}", base) for i in (1, 2, 3)]
+              + [(f"lid_{i}", flipped(lid)) for i in (1, 2, 3)])
     plate_3mf(OUT / "ears_plate.3mf", [("ear_1", flipped(ear_l)), ("ear_2", flipped(ear_l))])
     # Test piece: the corner at J1 with one standoff, one floor boss and one lid pillar,
     # to try the inserts and both screws before printing a whole box.
