@@ -104,11 +104,12 @@ M2_LEAD_D, M3_LEAD_D, LEAD_H = 3.3, 4.3, 0.6
 M3_HEAD_D, M3_HEAD_H = 6.4, 2.0             # counterbore for the round head (ISO 7380: Ø5.7 x 1.65)
 EAR_BOSS_D, EAR_BOSS_TOP = 7.0, -0.6        # caps the insert hole; stays below the RJ45 pegs (-0.31)
 SCREWDRIVER_D = 3.8     # one hole per screw; 1.2 mm web at the 5.0 mm pitch (4.6 left 0.4 mm, which broke)
-# LED1/LED2 are side-view (lens faces the -Y board edge, Z 1.6..2.2): flared wall windows,
-# inner w x h -> outer w x h, bottom just above the PCB top so the board edge isn't seen
-# (outer width kept <= 3.5 mm LED pitch - 1 mm web)
+# LED1/LED2 are side-view (lens faces the -Y board edge, Z 1.6..2.2; 1.72 mm wide, 3.5 mm
+# apart): a wall window each, inner w x h -> outer w x h, bottom just above the PCB top so the
+# board edge isn't seen. 1.8 mm wide, no flare: a 1.7 mm divider between the two windows on
+# both faces. (It was 2.0 -> 2.5 mm, which left 1.0 mm outside; widened 2026-11-29.)
 LED_WIN_Z0 = PCB_T + 0.05
-LED_WIN_IN, LED_WIN_OUT = (2.0, 1.3), (2.5, 2.0)
+LED_WIN_IN, LED_WIN_OUT = (1.8, 1.3), (1.8, 2.0)
 
 EAR_T, EAR_IN, EAR_OUT, EAR_W = 6.0, 12.0, 14.0, 50.0   # 2 mm head counterbore + 4 mm under the head
 MOUNT_SLOT_D, MOUNT_SLOT_LEN = 4.3, 4.0     # M4 / #8 into the panel bracket

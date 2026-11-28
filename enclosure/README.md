@@ -30,7 +30,7 @@ report `0 overlaps`.
 - **Antenna end (right, +X).** The ESP32's PCB antenna overhangs the board edge. Espressif recommends 15 mm of clearance to the housing all round, and plastic close to the antenna detunes it a little. The box keeps 6 mm in front of the antenna tip (`ANTENNA_GAP`; it was 1.6 mm), 18 mm at the sides, about 12 mm to the lid and 5.6 mm to the floor. There are no openings. The end wall says ANTENNA and "keep clear of metal".
 - **Reachable from outside:** the microSD (the card sticks out through a slot; the lid's inner skirt is open under it, so the lid lifts off with the card in) and the recovery button (SW4), through a recessed Ø4 opening (an arch, open to the lid's lower edge) you press with a pen tip, so it can't be pressed by accident in flight.
 - **Internal:** SW1 PROG/RUN and RESET/BOOT. Take the lid off to reach them.
-- **LEDs:** LED1 (red, STATUS) and LED2 (yellow-green, WIFI) are side-view parts that shine out of the front board edge. Each has a flared window in the front wall, 2.0 × 1.3 mm inside and 2.5 × 2.0 mm outside, leaving a 1 mm web between the two (3.5 mm LED pitch). No light pipes are needed. To seal a window, fill it with a drop of clear UV resin.
+- **LEDs:** LED1 (red, STATUS) and LED2 (yellow-green, WIFI) are side-view parts that shine out of the front board edge. Each has a window in the front wall, 1.8 mm wide, 1.3 mm high inside and 2.0 mm outside, leaving a 1.7 mm divider between the two (3.5 mm LED pitch). No light pipes are needed. To seal a window, fill it with a drop of clear UV resin.
 - **Lid holes:** a Ø3.8 mm screwdriver hole over each of the 8 terminal screws, for a blade up to 3.5 mm, plus the 4 assembly screws. The holes were Ø4.6 mm, which left a 0.4 mm web that broke on the first print; now it is 1.2 mm.
 - **Labels,** engraved:
   - Port names over each opening, on the walls: Arial Bold, 0.6 mm deep.
@@ -118,12 +118,12 @@ The inserts and the M3 screws are common sizes from heat-set insert and Torx scr
 - **RJ45:** one window for both jacks, fitted to their front faces (+0.3 mm). The jack fronts are flush with the outer wall. It was one window per jack, but the 1.2 mm divider between them hung from the lid alone and broke off.
 - **Heat:** the box has no vents. PSRAM ECC is enabled in the firmware, which puts the ESP32 module's limit at 85 °C ambient. Mount the box in the shade and pick a light colour (white or light grey ASA, not black).
 - **Antenna:** with the real board in the box, run the RF test page (Settings > RF test) with the lid on and off. If the lid costs more than a few dB, enlarge `ANTENNA_GAP`.
-- **LED windows:** check how bright the LEDs look from the front. If they're too faint, widen the flare (`LED_WIN_OUT`); the web between the two windows has to stay at least 1 mm.
+- **LED windows:** 1.8 mm wide, leaving a 1.7 mm divider between them (it was 1.0 mm on the outside before 2026-11-29). Check how bright the LEDs look from the front; if they are too faint, widen `LED_WIN_OUT`, keeping the divider at least 1.5 mm.
 
 ## Print files
 
 `print/` holds a copy of the files needed to print the box without running the model:
 `enclosure_plate.3mf` (base and lid, in print orientation), `lid_plate.3mf` (the lid alone),
 `ears_plate.3mf` (two ears) and `base.step`, `lid.step`, `ear.step`. The box files were
-generated on 2026-11-28, the ears on 2026-11-23. After a change to `enclosure.py`, run it and
+generated on 2026-11-29, the ears on 2026-11-23. After a change to `enclosure.py`, run it and
 copy the same files from `out/` again.
