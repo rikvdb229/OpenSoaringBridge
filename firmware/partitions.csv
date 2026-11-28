@@ -1,0 +1,14 @@
+# Name,    Type, SubType,  Offset,   Size
+nvs,       data, nvs,      0x9000,   0x6000
+otadata,   data, ota,      0xF000,   0x2000
+phy_init,  data, phy,      0x11000,  0x1000
+ota_0,     app,  ota_0,    0x20000,  0x400000
+ota_1,     app,  ota_1,    0x420000, 0x400000
+userdata,  data, littlefs, 0x820000, 0x80000
+# 128 KB coredump region — captures a panic backtrace + register dump to flash
+# so a field crash can be inspected after the fact (idf.py coredump-info /
+# coredump-debug). Without this, panics scroll past on the monitor and are
+# gone on reboot.
+coredump,  data, coredump, 0x8A0000, 0x20000
+# Remaining ~7.4 MB of the 16 MB flash is unpartitioned; reserved for a future
+# data partition (e.g. onboard FATFS for IGC archive when SD is absent).

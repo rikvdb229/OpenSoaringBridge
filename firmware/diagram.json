@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "author": "ClassicFlarmBridge",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {
+        "flashSize": "16",
+        "psramSize": "8",
+        "psramType": "octal",
+        "serialInterface": "USB_SERIAL_JTAG"
+      }
+    },
+    { "type": "wokwi-led", "id": "led1", "top": -120, "left": 250, "attrs": { "color": "red", "label": "STATUS IO21" } },
+    { "type": "wokwi-resistor", "id": "r_led1", "top": -40, "left": 240, "rotate": 90, "attrs": { "value": "330" } },
+    { "type": "wokwi-led", "id": "led2", "top": -120, "left": 320, "attrs": { "color": "limegreen", "label": "WIFI IO47" } },
+    { "type": "wokwi-resistor", "id": "r_led2", "top": -40, "left": 310, "rotate": 90, "attrs": { "value": "330" } },
+    { "type": "wokwi-pushbutton", "id": "btn1", "top": 60, "left": 260, "attrs": { "color": "black", "label": "RECOVERY IO48", "bounce": "0" } },
+    { "type": "wokwi-resistor", "id": "r_btn", "top": 20, "left": 360, "attrs": { "value": "10000" } },
+    { "type": "wokwi-slide-switch", "id": "sw_fault", "top": 160, "left": 260, "attrs": { "value": "0" } },
+    { "type": "wokwi-microsd-card", "id": "sd1", "top": 240, "left": -160, "attrs": {} }
+  ],
+  "connections": [
+    [ "esp:21", "led1:A", "green", [] ],
+    [ "led1:C", "r_led1:1", "black", [] ],
+    [ "r_led1:2", "esp:GND.1", "black", [] ],
+    [ "esp:47", "led2:A", "green", [] ],
+    [ "led2:C", "r_led2:1", "black", [] ],
+    [ "r_led2:2", "esp:GND.1", "black", [] ],
+    [ "esp:48", "btn1:1.l", "blue", [] ],
+    [ "btn1:2.l", "esp:GND.2", "black", [] ],
+    [ "r_btn:1", "esp:48", "blue", [] ],
+    [ "r_btn:2", "esp:3V3.1", "red", [] ],
+    [ "esp:38", "sw_fault:2", "orange", [] ],
+    [ "sw_fault:3", "esp:GND.2", "black", [] ],
+    [ "sd1:CS", "esp:16", "violet", [] ],
+    [ "sd1:DI", "esp:15", "violet", [] ],
+    [ "sd1:DO", "esp:6", "violet", [] ],
+    [ "sd1:SCK", "esp:7", "violet", [] ],
+    [ "sd1:VCC", "esp:3V3.1", "red", [] ],
+    [ "sd1:GND", "esp:GND.1", "black", [] ],
+    [ "esp:18", "esp:GND.3", "black", [] ]
+  ],
+  "dependencies": {}
+}

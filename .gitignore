@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Backups
+*.bak
+
+# IDE / agent runtime, and local working notes
+.claude/
+CLAUDE.md
+tmp/
+
+# Vendor reference material — kept locally, not in repo
+Datasheets/
+docs/*.pdf
+
+# One-off captures / diagnostic dumps
+ble-gatt-*.txt
+tools/flarm-bt-report.txt
+
+# Power-path simulation outputs (tools/power-sim)
+tools/power-sim/out/
+tools/power-sim/*.cir
+
+# Board 3D exports (~43 MB each; regenerate from the .epro in EasyEDA)
+EDA/*.step
+
+# Local editor workspace
+*.code-workspace
+
+# Manual: the HTML is an intermediate of tools/manual/build_manual.py
+docs/manual/*.html

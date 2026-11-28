@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="760" height="400" fill="#fff"/>
+
+  <!-- bridge -->
+  <rect x="290" y="110" width="180" height="180" rx="8" fill="#f0f0f0" stroke="#333" stroke-width="2"/>
+  <text x="380" y="212" text-anchor="middle" font-size="16" font-weight="700" fill="#000">OpenSoaringBridge</text>
+  <text x="380" y="230" text-anchor="middle" fill="#333">V1.0</text>
+  <text x="298" y="134" fill="#333">FLARM</text>
+  <text x="298" y="174" fill="#333">DISPLAY</text>
+  <text x="298" y="262" fill="#333">12V IN</text>
+  <text x="462" y="134" text-anchor="end" fill="#333">INSTR1</text>
+  <text x="462" y="174" text-anchor="end" fill="#333">INSTR2</text>
+  <text x="462" y="262" text-anchor="end" fill="#333">USB</text>
+  <text x="380" y="282" text-anchor="middle" fill="#333">WiFi · Bluetooth</text>
+
+  <!-- left side -->
+  <rect x="40" y="105" width="140" height="44" rx="6" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <text x="110" y="132" text-anchor="middle" font-weight="600">FLARM</text>
+  <line x1="180" y1="127" x2="290" y2="127" stroke="#333" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="235" y="119" text-anchor="middle" font-size="11" fill="#444">data both ways</text>
+  <text x="235" y="143" text-anchor="middle" font-size="11" fill="#444">12 V to the FLARM</text>
+
+  <rect x="40" y="160" width="140" height="44" rx="6" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <text x="110" y="187" text-anchor="middle" font-weight="600">FLARM display</text>
+  <line x1="290" y1="182" x2="180" y2="182" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="235" y="198" text-anchor="middle" font-size="11" fill="#444">listens only</text>
+
+  <rect x="20" y="238" width="78" height="44" rx="6" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <text x="59" y="258" text-anchor="middle" font-weight="600">Battery</text>
+  <text x="59" y="274" text-anchor="middle" font-size="11" fill="#444">12 V</text>
+  <rect x="116" y="246" width="64" height="28" rx="4" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <text x="148" y="258" text-anchor="middle" font-size="11" fill="#333">breaker</text>
+  <text x="148" y="270" text-anchor="middle" font-size="11" fill="#333">2–3 A</text>
+  <rect x="198" y="246" width="56" height="28" rx="4" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <text x="226" y="264" text-anchor="middle" font-size="11" fill="#333">switch</text>
+  <line x1="98" y1="260" x2="116" y2="260" stroke="#333" stroke-width="2"/>
+  <line x1="180" y1="260" x2="198" y2="260" stroke="#333" stroke-width="2"/>
+  <line x1="254" y1="260" x2="290" y2="260" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- right side -->
+  <rect x="580" y="105" width="150" height="44" rx="6" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <text x="655" y="124" text-anchor="middle" font-weight="600">Instrument 1</text>
+  <text x="655" y="140" text-anchor="middle" font-size="11" fill="#444">for example a vario</text>
+  <line x1="470" y1="127" x2="580" y2="127" stroke="#333" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="525" y="119" text-anchor="middle" font-size="11" fill="#444">RS-232</text>
+
+  <rect x="580" y="160" width="150" height="44" rx="6" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <text x="655" y="179" text-anchor="middle" font-weight="600">Instrument 2</text>
+  <text x="655" y="195" text-anchor="middle" font-size="11" fill="#444">or transponder GNSS input</text>
+  <line x1="470" y1="182" x2="580" y2="182" stroke="#333" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="525" y="174" text-anchor="middle" font-size="11" fill="#444">RS-232</text>
+
+  <rect x="580" y="238" width="150" height="44" rx="6" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <text x="655" y="258" text-anchor="middle" font-weight="600">Portable device</text>
+  <text x="655" y="274" text-anchor="middle" font-size="11" fill="#444">charging, 5 V, about 1 A</text>
+  <line x1="470" y1="260" x2="580" y2="260" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- wireless -->
+  <rect x="265" y="330" width="230" height="48" rx="6" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <text x="380" y="350" text-anchor="middle" font-weight="600">Applications and portal</text>
+  <text x="380" y="367" text-anchor="middle" font-size="11" fill="#444">XCSoar, SeeYou Navigator, web portal</text>
+  <line x1="380" y1="290" x2="380" y2="330" stroke="#333" stroke-width="2" stroke-dasharray="5 4" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="392" y="314" font-size="11" fill="#444">2.4 GHz</text>
+
+  <text x="380" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#000">Connections (Option A: FLARM powered through the unit)</text>
+  <text x="380" y="62" text-anchor="middle" font-size="12" fill="#444">A FLARM, a FLARM display, non-required soaring instruments; a transponder only as in section 3.3.</text>
+</svg>

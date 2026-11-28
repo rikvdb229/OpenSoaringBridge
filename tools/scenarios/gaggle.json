@@ -1,0 +1,23 @@
+{
+  "_description": "Four-glider gaggle thermalling left at ~9 deg/s (40-second turn). Ownship at 250 m AGL spirals left; three other gliders stack 100 / 200 / 300 m above, all turning the same way. On a heading-up radar this should look like a tight stable cluster — the targets barely move relative to ownship because they share the rotation rate. Useful for verifying (1) the radar correctly cancels rotation when everyone circles together, (2) altitude-stacked PFLAA targets render at correct vertical offsets, and (3) PFLAA TurnRate field 8 reaches the bridge.",
+  "own":   { "lat": 51.24, "lon": 5.358, "alt": 250, "gs": 40, "track": 0, "turn": -9.0 },
+  "duration_s": 0,
+  "rate_hz": 1.0,
+  "targets": [
+    {
+      "id": "AABB01",
+      "rel_n":  60, "rel_e":  -40, "rel_v": 100,
+      "track":  90, "gs": 40, "acft": 1, "alarm": 0, "turn": -9.0
+    },
+    {
+      "id": "AABB02",
+      "rel_n":  -50, "rel_e":  70, "rel_v": 200,
+      "track": 180, "gs": 42, "acft": 1, "alarm": 0, "turn": -9.0
+    },
+    {
+      "id": "AABB03",
+      "rel_n":  30, "rel_e":  60, "rel_v": 300,
+      "track": 270, "gs": 38, "acft": 1, "alarm": 0, "turn": -9.0
+    }
+  ]
+}

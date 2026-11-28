@@ -1,0 +1,71 @@
+menu "ClassicFlarmBridge"
+
+    config CFB_SD_ENABLE
+        bool "Enable SD card"
+        default y if CFB_PCB_V3_2
+        default n
+        help
+            Mount a microSD at boot. Driver and pinout are selected by
+            CFB_SD_DRIVER. On by default for the V3.2 board (its socket
+            is always fitted); off by default for older revisions. Leave
+            OFF until the SD socket is populated — otherwise the driver
+            claims GPIOs that may be needed for other purposes on the
+            bare DevKit.
+
+    choice CFB_SD_DRIVER
+        prompt "SD driver / pinout"
+        depends on CFB_SD_ENABLE
+        default CFB_SD_DRIVER_SDMMC if CFB_PCB_V3_2
+        default CFB_SD_DRIVER_SPI
+        help
+            Selects SPI vs SDMMC. Both use the same GPIOs.
+            SDMMC 4-bit is the default for the V3.2 / OSB V1.0 build:
+            bench 2026-11-20 on the first OSB V1.0 board, an 8 GB card
+            mounted, read and wrote a flight in 4-bit mode.
+            Choose SPI for a devkit with an SPI breakout, which has no
+            D1/D2 lines and no pull-ups: SDMMC does not find a card there.
+
+        config CFB_SD_DRIVER_SPI
+            bool "SPI2 (dev board with SPI breakout)"
+            help
+                v2 PCB pins: CLK=GPIO7, MOSI=GPIO15, MISO=GPIO6,
+                CS=GPIO16, CD=GPIO18. ~2–3 MB/s. Card runs in SPI mode
+                with D1/D2 left pulled high on the SD socket.
+
+        config CFB_SD_DRIVER_SDMMC
+            bool "SDMMC slot 1 (fabbed v1 board)"
+            help
+                CLK=GPIO7, CMD=GPIO15, D0=GPIO6, D1=GPIO5, D2=GPIO17,
+                D3=GPIO16, CD=GPIO18. Bus width selected by
+                CFB_SD_BUS_WIDTH. Requires the fabbed PCB with the 10 kΩ
+                pull-ups R12–R16 on D2/D3/CMD/D0/D1 (R17 is the card-detect
+                pull-up). ~5–6 MB/s at 1-bit, ~15–20 MB/s at 4-bit.
+    endchoice
+
+    config CFB_SD_BUS_WIDTH
+        int "SDMMC bus width (1 or 4)"
+        depends on CFB_SD_DRIVER_SDMMC
+        default 4
+        range 1 4
+        help
+            4 = full 4-bit SDMMC. Requires all six lines wired plus
+                pull-ups on CMD and D0–D3 (R12–R16 on the fabbed board:
+                R12 D2, R13 D3, R14 CMD, R15 D0, R16 D1).
+            1 = 1-bit SDMMC. Only CLK, CMD, D0, and D3 need to be wired.
+                Useful for partial-wiring bring-up.
+
+    config CFB_SD_MIRROR_ARCHIVE
+        bool "Mirror /api/archive IGC downloads to SD"
+        depends on CFB_SD_ENABLE
+        default y
+        help
+            When enabled and a card is mounted, every IGC streamed through
+            /api/archive or /api/flights/<idx> is also written to
+            /sdcard/igc/. Filenames are flight_<idx>_<uptime_s>.igc.
+
+    # CFB_SD_NO_CD removed 2026-05-04. Card presence is determined by
+    # SPI/SDMMC liveness (CMD13 ping each tick), never by the CD pin.
+    # The breadboard-vs-production-board distinction is gone from
+    # sdkconfig: the same firmware works on both.
+
+endmenu

@@ -1,0 +1,4 @@
+.venv/
+board_cache/
+out/
+__pycache__/

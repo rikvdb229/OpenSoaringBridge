@@ -1,0 +1,1295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
+<title>OpenSoaringBridge</title>
+<script>try{var t=localStorage.getItem('osb.theme');if(t==='day'||t==='night')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* INJECT_CSS */
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ——— TOP BAR: back (pages below Settings), page title, link status ——— -->
+<header class="appbar">
+  <button type="button" class="back" id="app-back" aria-label="Back" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
+  </button>
+  <h1 id="app-title">Traffic</h1>
+  <button type="button" class="status-chip" id="status-pill" aria-label="Link status: open Status">
+    <span class="dot" id="s-led-link"></span>
+    <span id="s-link">Connecting…</span>
+  </button>
+</header>
+
+<!-- FLARM alarm overlay. Drops over every page while the FLARM reports an
+     alarm; the FLARM display (#ft-banner) moves in here and back to Traffic
+     when the alarm clears. See setAlarmOverlay() in portal.js. -->
+<div class="alarm-overlay" id="alarm-overlay" role="alert" aria-live="assertive" hidden>
+  <div class="ao-head">
+    <b id="ao-level">Alarm</b>
+    <span id="ao-target"></span>
+  </div>
+  <div class="ao-slot" id="ao-slot"></div>
+  <p class="ao-note">Closes by itself when the FLARM clears the alarm.</p>
+</div>
+
+<!-- Shown on every page while the bridge holds a FLARM download session. -->
+<div class="session-banner" id="session-banner">
+  <span class="txt"><b>FLARM download session open.</b> Live traffic is paused.</span>
+  <button type="button" class="btn tiny" id="btn-session-close">Close</button>
+</div>
+
+<main class="views" id="main">
+
+<!-- ═══════════════ TRAFFIC (start screen) ═══════════════ -->
+<section class="view on" id="view-traffic" data-view="traffic" data-title="Traffic">
+  <div class="card landed" id="landed-card" hidden>
+    <div class="card-body">
+      <b id="landed-title">Landed</b>
+      <p>Save today's flight while you are at the glider.</p>
+      <button type="button" class="btn primary" data-tab-goto="flights">Go to Flights</button>
+    </div>
+  </div>
+
+  <!-- The FLARM display: 12-LED ring at the target's bearing, distance,
+       relative height. Moves into #ao-slot during an alarm. -->
+  <div class="ft-banner-slot" id="ft-banner-slot">
+    <div class="ft-banner" id="ft-banner">
+      <span class="ft-banner-alarm-chip" id="ft-banner-alarm-chip"></span>
+      <div class="ft-banner-status" aria-label="FLARM status">
+        <span class="ft-led-pill" id="ft-banner-rx"><i class="ft-led-dot"></i>RX</span>
+        <span class="ft-led-pill" id="ft-banner-tx"><i class="ft-led-dot"></i>TX</span>
+        <span class="ft-led-pill" id="ft-banner-gps"><i class="ft-led-dot"></i>GPS</span>
+      </div>
+      <div class="ft-banner-clock">
+        <svg id="ft-banner-ring" viewBox="0 0 200 200" aria-hidden="true"></svg>
+        <div class="ft-banner-clock-dist"><span id="ft-banner-dist-val">0.0</span><span class="unit">km</span></div>
+      </div>
+      <div class="ft-banner-side">
+        <div class="ft-banner-alt" id="ft-banner-alt">
+          <span id="ft-banner-alt-sign">·</span><span id="ft-banner-alt-val">—</span><span class="ft-banner-alt-unit">m</span>
+        </div>
+        <div class="ft-banner-bands" aria-hidden="true">
+          <span class="band" data-band="above" id="ft-band-above">▲</span>
+          <span class="band" data-band="level" id="ft-band-level">−</span>
+          <span class="band" data-band="below" id="ft-band-below">▼</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card radar-card" id="ft-card">
+    <div class="radar-row">
+      <div class="radar-box" id="ft-radar-box">
+        <canvas id="ft-radar" aria-label="FLARM traffic radar. Tap a target for details."></canvas>
+      </div>
+      <div class="ft-zoom" role="group" aria-label="Radar range">
+        <button type="button" id="ft-zoom-in" aria-label="Zoom in">+</button>
+        <span id="ft-zoom-label" class="ft-zoom-label">5 km</span>
+        <button type="button" id="ft-zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" id="ft-fullscreen-toggle" class="ft-fs" aria-label="Full-screen radar">⤢</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Nearby <span class="count-pill" id="ft-stat">0</span></h2></div>
+    <ul class="list nearby" id="ft-nearby">
+      <li class="empty-row">No traffic received.</li>
+    </ul>
+  </div>
+  <p class="note">Heading up while the bridge has a GPS fix. Heights are relative to you.</p>
+  <div id="ft-bench" class="note mono" hidden></div>
+</section>
+
+<!-- ═══════════════ STATUS ═══════════════ -->
+<section class="view" id="view-status" data-view="status" data-title="Status">
+  <p class="summary" id="st-summary">Reading the bridge…</p>
+  <div class="card">
+    <div class="card-head"><h2>Links</h2></div>
+    <div class="rows">
+      <button type="button" class="row" data-goto="ports">
+        <span class="row-main"><b>FLARM</b><span class="row-sub" id="st-flarm-sub">—</span></span>
+        <span class="state" id="st-flarm">—</span>
+      </button>
+      <div class="row">
+        <span class="row-main"><b>GPS</b><span class="row-sub" id="st-gps-sub">From the FLARM</span></span>
+        <span class="state" id="st-gps">—</span>
+      </div>
+      <button type="button" class="row" data-goto="ports">
+        <span class="row-main"><b>INSTR1</b><span class="row-sub" id="st-i1-sub">—</span></span>
+        <span class="state" id="st-i1">—</span>
+      </button>
+      <button type="button" class="row" data-goto="ports">
+        <span class="row-main"><b>INSTR2</b><span class="row-sub" id="st-i2-sub">—</span></span>
+        <span class="state" id="st-i2">—</span>
+      </button>
+      <button type="button" class="row" data-goto="rf">
+        <span class="row-main"><b>Apps</b><span class="row-sub" id="st-apps-sub">—</span></span>
+        <span class="state" id="st-apps">—</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Goto</h2></div>
+    <div class="rows">
+      <button type="button" class="row" data-task-pane="goto">
+        <span class="row-main"><b id="st-goto-name">Not set</b><span class="row-sub" id="st-goto-sub">—</span></span>
+        <span class="row-val" id="st-goto-dist"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Bridge</h2></div>
+    <div class="rows">
+      <button type="button" class="row" data-goto="charge" id="st-charge-row" hidden>
+        <span class="row-main"><b>Phone charging</b><span class="row-sub" id="st-charge-sub">—</span></span>
+        <span class="state" id="st-charge">—</span>
+      </button>
+      <button type="button" class="row" data-goto="firmware">
+        <span class="row-main"><b id="st-ssid">OpenSoaringBridge</b><span class="row-sub" id="st-dev-sub">—</span></span>
+        <span class="row-val" id="st-temp"></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ TASK: Declaration | Goto ═══════════════ -->
+<section class="view" id="view-task" data-view="task" data-title="Task">
+  <nav class="seg" role="tablist" aria-label="Task page">
+    <button type="button" data-pane="decl" aria-pressed="true">Declaration</button>
+    <button type="button" data-pane="goto" aria-pressed="false">Goto</button>
+  </nav>
+
+  <!-- ——— Declaration ——— -->
+  <div class="pane on" id="pane-decl" data-pane="decl">
+    <div class="card">
+      <div class="card-head"><h2>Crew</h2></div>
+      <div class="card-body">
+        <label class="field typeahead" data-cap-check data-key="PILOT">
+          <span class="lab">Pilot in command</span>
+          <input type="text" id="f-pilot" autocomplete="off" placeholder="Type or pick a pilot">
+          <ul class="typeahead-menu" id="pilot-menu" hidden></ul>
+        </label>
+        <label class="field typeahead" data-cap-check data-key="COPIL">
+          <span class="lab">Co-pilot</span>
+          <input type="text" id="f-copil" autocomplete="off" placeholder="Type or pick a pilot">
+          <ul class="typeahead-menu" id="copil-menu" hidden></ul>
+        </label>
+        <details class="fold" id="ac-fold">
+          <summary>
+            <span class="row-main"><b id="ac-sum-type">Glider</b><span class="row-sub" id="ac-sum-sub">Stored on the FLARM</span></span>
+            <span class="fold-act">Edit</span>
+          </summary>
+          <div class="fold-body">
+            <label class="field" data-cap-check data-key="GLIDERTYPE">
+              <span class="lab">Glider type</span>
+              <input type="text" id="f-gtype" autocomplete="off" placeholder="ASW 27">
+            </label>
+            <div class="grid cols-2">
+              <label class="field" data-cap-check data-key="GLIDERID">
+                <span class="lab">Registration</span>
+                <input type="text" id="f-greg" autocomplete="off" placeholder="F-CMSG">
+              </label>
+              <label class="field" data-cap-check data-key="COMPID">
+                <span class="lab">Competition ID</span>
+                <input type="text" id="f-compid" autocomplete="off" placeholder="MSG">
+              </label>
+            </div>
+            <label class="field" data-cap-check data-key="COMPCLASS">
+              <span class="lab">Class</span>
+              <select id="f-compclass">
+                <option>Club</option><option>Standard</option>
+                <option selected>15-Metre</option><option>18-Metre</option>
+                <option>20-Metre</option><option>Open</option>
+              </select>
+            </label>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Task <span class="count-pill" id="task-total">—</span></h2></div>
+      <div class="card-body">
+        <label class="field">
+          <span class="lab">Saved tasks</span>
+          <input type="search" id="saved-tasks-search" autocomplete="off" placeholder="Search saved tasks">
+        </label>
+        <div id="saved-tasks-list" class="saved-tasks-list"></div>
+        <label class="field">
+          <span class="lab">Task name <span class="key">optional</span></span>
+          <input type="text" id="f-taskname" placeholder="Made from the waypoints">
+        </label>
+        <div id="wp-rows"></div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-add-wp">+ Waypoint</button>
+          <button type="button" class="btn" id="btn-save-as-task">Save as task</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-col">
+      <button class="btn primary block" id="btn-send-decl" data-needs-flarm type="button">Send to FLARM</button>
+      <button class="btn block" id="btn-readback-decl" data-needs-flarm type="button">Read back from FLARM</button>
+    </div>
+
+    <div class="card" id="decl-readback" hidden>
+      <div class="card-head"><h2>On the FLARM</h2></div>
+      <div class="card-body">
+        <dl class="kv">
+          <div><dt>Pilot</dt><dd id="rb-pilot">—</dd></div>
+          <div><dt>Co-pilot</dt><dd id="rb-copil">—</dd></div>
+          <div><dt>Glider type</dt><dd id="rb-gtype">—</dd></div>
+          <div><dt>Registration</dt><dd id="rb-greg">—</dd></div>
+          <div><dt>Competition ID</dt><dd id="rb-compid">—</dd></div>
+          <div><dt>Class</dt><dd id="rb-compclass">—</dd></div>
+        </dl>
+        <div id="rb-task-block" hidden>
+          <h3 class="subhead">Declared task</h3>
+          <div id="rb-task-name" class="mono">—</div>
+          <ol id="rb-task-wps" class="mono rb-wps"></ol>
+          <p id="rb-task-empty" class="note" hidden>No task declared on this FLARM.</p>
+          <p id="rb-task-error" class="note err-text" hidden></p>
+        </div>
+        <p class="note" id="rb-task-note"></p>
+      </div>
+    </div>
+
+    <details class="fold card" id="nmea-fold">
+      <summary>
+        <span class="row-main"><b>Show NMEA</b><span class="row-sub">The $PFLAC lines Send will use</span></span>
+        <span class="chev" aria-hidden="true">›</span>
+      </summary>
+      <div class="fold-body">
+        <textarea class="nmea" id="nmea-out" readonly rows="6" aria-label="Generated PFLAC sentences"></textarea>
+        <div class="btn-row">
+          <button class="btn" id="btn-preview-nmea" type="button">Refresh</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- ——— Goto ——— -->
+  <div class="pane" id="pane-goto" data-pane="goto">
+    <div class="card">
+      <div class="card-body">
+        <div class="goto-now">
+          <b id="nt-status-strong">Not set</b>
+          <span id="nt-status-detail" class="row-sub"></span>
+        </div>
+        <p class="note">Sent to: <span id="nt-forward-list">—</span>
+          <button type="button" class="linklike" data-goto="ports">Ports ›</button></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Who sets the Goto?</h2></div>
+      <div class="card-body">
+        <div class="seg seg-radio" role="radiogroup" aria-label="Goto source">
+          <label><input type="radio" name="nt-mode" id="nt-mode-auto" value="auto" checked><span>Auto</span></label>
+          <label><input type="radio" name="nt-mode" id="nt-mode-bridge" value="bridge"><span>Bridge</span></label>
+          <label><input type="radio" name="nt-mode" id="nt-mode-off" value="off"><span>Apps</span></label>
+        </div>
+        <p class="note" id="nt-mode-help">An app's waypoint wins while it sends one. Otherwise the bridge sends its own.</p>
+        <p class="note" id="nt-app-help"></p>
+      </div>
+    </div>
+
+    <div class="card" id="nt-wp-section">
+      <div class="card-head"><h2>Waypoint</h2></div>
+      <div class="card-body">
+        <label class="field typeahead" id="nt-pick-wrap">
+          <span class="lab">Pick from the library</span>
+          <input type="search" id="nt-pick" autocomplete="off" placeholder="Type to search">
+          <ul class="typeahead-menu" id="nt-pick-menu" hidden></ul>
+        </label>
+        <label class="field">
+          <span class="lab">Name <span class="key">up to 11 characters</span></span>
+          <input type="text" id="nt-name" maxlength="11" placeholder="HOME">
+        </label>
+        <div class="grid cols-2">
+          <label class="field">
+            <span class="lab">Latitude</span>
+            <input type="number" id="nt-lat" step="0.000001" min="-90" max="90" placeholder="51.2400" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span class="lab">Longitude</span>
+            <input type="number" id="nt-lon" step="0.000001" min="-180" max="180" placeholder="5.3580" inputmode="decimal">
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FLIGHTS ═══════════════ -->
+<section class="view" id="view-flights" data-view="flights" data-title="Flights">
+  <div class="card">
+    <div class="card-head">
+      <h2>On the FLARM <span class="count-pill" id="flights-count">0</span></h2>
+      <button class="btn tiny" id="btn-scan-flights" data-needs-flarm type="button">Scan</button>
+    </div>
+    <div class="bulk" id="flights-bulk" hidden>
+      <span><span id="flights-selected-count">0</span> selected</span>
+      <button class="btn tiny" id="btn-flights-selall" type="button">All</button>
+      <button class="btn tiny" id="btn-flights-selnone" type="button">None</button>
+    </div>
+    <ul class="list flights" id="flights-list" aria-live="polite">
+      <li class="empty" id="flights-empty">
+        <div class="empty-title">No flights listed</div>
+        <div class="empty-hint">Tap <b>Scan</b> to read the flights stored on the FLARM.</div>
+      </li>
+    </ul>
+    <div class="card-foot" id="flights-archive-row" hidden>
+      <button class="btn primary block" id="btn-flights-archive" data-needs-flarm type="button" disabled>Save selected</button>
+    </div>
+  </div>
+  <p class="note">Reading flights pauses live traffic. When the session closes, the FLARM restarts and traffic returns within about a minute.</p>
+</section>
+
+<!-- ═══════════════ SETTINGS ═══════════════ -->
+<section class="view" id="view-settings" data-view="settings" data-title="Settings">
+  <h2 class="group">Connections</h2>
+  <div class="card rows">
+    <button type="button" class="row" data-goto="ports">
+      <span class="row-main"><b>Ports</b><span class="row-sub" id="set-sum-ports">—</span></span><span class="chev">›</span>
+    </button>
+    <button type="button" class="row" data-goto="wifi">
+      <span class="row-main"><b>Wi-Fi</b><span class="row-sub" id="set-sum-wifi">—</span></span><span class="chev">›</span>
+    </button>
+    <button type="button" class="row" data-goto="ble">
+      <span class="row-main"><b>Bluetooth</b><span class="row-sub" id="set-sum-ble">—</span></span><span class="chev">›</span>
+    </button>
+  </div>
+
+  <h2 class="group">FLARM and data</h2>
+  <div class="card rows">
+    <button type="button" class="row" data-goto="flarmcfg">
+      <span class="row-main"><b>FLARM device</b><span class="row-sub" id="set-sum-flarm">Privacy, data port, maintenance, backup</span></span><span class="chev">›</span>
+    </button>
+    <button type="button" class="row" data-goto="library">
+      <span class="row-main"><b>Libraries</b><span class="row-sub"><span id="pilots-n-idx">0</span> pilots · <span id="wp-n-idx">0</span> waypoints · <span id="tasks-n-idx">0</span> tasks</span></span><span class="chev">›</span>
+    </button>
+    <button type="button" class="row" data-goto="sd">
+      <span class="row-main"><b>SD card</b><span class="row-sub" id="set-sum-sd">—</span></span><span class="chev">›</span>
+    </button>
+  </div>
+
+  <h2 class="group">Bridge</h2>
+  <div class="card rows">
+    <button type="button" class="row" data-goto="charge">
+      <span class="row-main"><b>Phone charging</b><span class="row-sub" id="set-sum-charge">—</span></span><span class="chev">›</span>
+    </button>
+    <button type="button" class="row" data-goto="display">
+      <span class="row-main"><b>Display and LEDs</b><span class="row-sub" id="set-sum-display">—</span></span><span class="chev">›</span>
+    </button>
+    <button type="button" class="row" data-goto="firmware">
+      <span class="row-main"><b>Firmware</b><span class="row-sub" id="set-sum-fw">—</span></span><span class="chev">›</span>
+    </button>
+  </div>
+
+  <h2 class="group">Tools</h2>
+  <div class="card rows">
+    <button type="button" class="row" data-goto="live">
+      <span class="row-main"><b>Live monitor</b><span class="row-sub">GPS, FLARM state and the raw NMEA</span></span><span class="chev">›</span>
+    </button>
+    <button type="button" class="row" data-goto="rf">
+      <span class="row-main"><b>RF test</b><span class="row-sub">Wi-Fi and Bluetooth signal, dropouts</span></span><span class="chev">›</span>
+    </button>
+    <button type="button" class="row" id="btn-restart">
+      <span class="row-main"><b>Restart bridge</b><span class="row-sub">Apps reconnect after about 10 seconds</span></span>
+    </button>
+    <button type="button" class="row danger" id="btn-factory-reset">
+      <span class="row-main"><b>Factory reset</b><span class="row-sub">Clears Wi-Fi, port and Bluetooth settings</span></span>
+    </button>
+  </div>
+  <p class="foot">OpenSoaringBridge <span id="foot-ver"></span> · <span id="foot-mode">live</span></p>
+</section>
+
+<!-- ═══════════════ SETTINGS › PORTS ═══════════════ -->
+<section class="view is-push" id="view-ports" data-view="ports" data-title="Ports">
+  <p class="note">Each port has its own TCP port for apps. Baud must match the device on that port.</p>
+
+  <details class="card port-card" id="port-card-0" open>
+    <summary>
+      <span class="row-main"><b>FLARM <span class="tag">J1</span></b><span class="row-sub" id="port-sum-0">19200</span></span>
+      <span class="dot" id="port-dot-0"></span><span class="chev">›</span>
+    </summary>
+    <div class="card-body">
+      <label class="field">
+        <span class="lab">TCP port for apps</span>
+        <select id="port-tcp-0">
+          <option value="2000">2000</option><option value="4000">4000</option>
+          <option value="8880">8880</option><option value="8881">8881</option>
+          <option value="8882">8882</option><option value="4352">4352</option>
+          <option value="4353">4353</option><option value="10110">10110</option>
+          <option value="23">23</option>
+        </select>
+      </label>
+      <p class="note">Baud is fixed at 19200. The FLARM's own data-port settings are under Settings › FLARM device.</p>
+      <details class="port-mon" id="port-mon-0">
+        <summary>Live monitor <span class="row-sub">NMEA in and out</span><span class="chev">›</span></summary>
+        <div class="mon-bar">
+          <button class="btn tiny" id="port-mon-pause-0" type="button">Pause</button>
+          <button class="btn tiny" id="port-mon-clear-0" type="button">Clear</button>
+        </div>
+        <div class="mon-log" id="port-mon-log-0"></div>
+      </details>
+    </div>
+  </details>
+
+  <details class="card port-card" id="port-card-1">
+    <summary>
+      <span class="row-main"><b>INSTR1 <span class="tag">P2</span></b><span class="row-sub" id="port-sum-1">—</span></span>
+      <span class="dot" id="port-dot-1"></span><span class="chev">›</span>
+    </summary>
+    <div class="card-body">
+      <label class="field">
+        <span class="lab">Connected device</span>
+        <select id="port-role-1">
+          <option value="0">Not used</option>
+          <option value="1">Instrument</option>
+          <option value="2">ADS-B out</option>
+          <option value="3">Logger</option>
+        </select>
+      </label>
+      <div id="port-detail-1">
+        <p class="callout warn" id="port-over-1" hidden></p>
+        <div class="grid cols-2">
+          <label class="field">
+            <span class="lab">Baud</span>
+            <select id="port-baud-1">
+              <option>4800</option><option>9600</option><option>19200</option>
+              <option>38400</option><option>57600</option><option>115200</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="lab">TCP port</span>
+            <select id="port-tcp-1">
+              <option value="2000">2000</option><option value="4000">4000</option>
+              <option value="8880">8880</option><option value="8881">8881</option>
+              <option value="8882">8882</option><option value="4352">4352</option>
+              <option value="4353">4353</option><option value="10110">10110</option>
+              <option value="23">23</option>
+            </select>
+          </label>
+        </div>
+        <label class="switch" id="port-fw-row-1">
+          <span><span class="s-title">Send the Goto waypoint</span><span class="s-sub">Once a second ($GPRMB)</span></span>
+          <input type="checkbox" id="port-fw-1"><span class="s-box"></span>
+        </label>
+        <label class="field">
+          <span class="lab">Send to this instrument</span>
+          <select id="port-filter-1">
+            <option value="1">FLARM traffic and GPS</option>
+            <option value="2">GPS only</option>
+            <option value="3">FLARM traffic only</option>
+            <option value="4">Everything, unfiltered</option>
+            <option value="5">Custom</option>
+            <option value="0">Nothing</option>
+          </select>
+        </label>
+        <div class="pass-list" id="port-pass-1" hidden>
+          <label><input type="checkbox" id="port-pass-gga-1" data-bit="1"><span class="tg">GGA</span></label>
+          <label><input type="checkbox" id="port-pass-rmc-1" data-bit="2"><span class="tg">RMC</span></label>
+          <label><input type="checkbox" id="port-pass-gsa-1" data-bit="4"><span class="tg">GSA</span></label>
+          <label><input type="checkbox" id="port-pass-pgrmz-1" data-bit="8"><span class="tg">PGRMZ</span></label>
+          <label><input type="checkbox" id="port-pass-pflau-1" data-bit="16"><span class="tg">PFLAU</span></label>
+          <label><input type="checkbox" id="port-pass-pflaa-1" data-bit="32"><span class="tg">PFLAA</span></label>
+          <label><input type="checkbox" id="port-pass-other-1" data-bit="128"><span>All other telegrams</span></label>
+        </div>
+      </div>
+      <details class="port-mon" id="port-mon-1">
+        <summary>Live monitor <span class="row-sub">NMEA in and out</span><span class="chev">›</span></summary>
+        <div class="mon-bar">
+          <button class="btn tiny" id="port-mon-pause-1" type="button">Pause</button>
+          <button class="btn tiny" id="port-mon-clear-1" type="button">Clear</button>
+        </div>
+        <div class="mon-log" id="port-mon-log-1"></div>
+      </details>
+    </div>
+  </details>
+
+  <details class="card port-card" id="port-card-2">
+    <summary>
+      <span class="row-main"><b>INSTR2 <span class="tag">P3</span></b><span class="row-sub" id="port-sum-2">—</span></span>
+      <span class="dot" id="port-dot-2"></span><span class="chev">›</span>
+    </summary>
+    <div class="card-body">
+      <label class="field">
+        <span class="lab">Connected device</span>
+        <select id="port-role-2">
+          <option value="0">Not used</option>
+          <option value="1">Instrument</option>
+          <option value="2">ADS-B out</option>
+          <option value="3">Logger</option>
+        </select>
+      </label>
+      <div id="port-detail-2">
+        <p class="callout warn" id="port-over-2" hidden></p>
+        <div class="grid cols-2">
+          <label class="field">
+            <span class="lab">Baud</span>
+            <select id="port-baud-2">
+              <option>4800</option><option>9600</option><option>19200</option>
+              <option>38400</option><option>57600</option><option>115200</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="lab">TCP port</span>
+            <select id="port-tcp-2">
+              <option value="2000">2000</option><option value="4000">4000</option>
+              <option value="8880">8880</option><option value="8881">8881</option>
+              <option value="8882">8882</option><option value="4352">4352</option>
+              <option value="4353">4353</option><option value="10110">10110</option>
+              <option value="23">23</option>
+            </select>
+          </label>
+        </div>
+        <label class="switch" id="port-fw-row-2">
+          <span><span class="s-title">Send the Goto waypoint</span><span class="s-sub">Once a second ($GPRMB)</span></span>
+          <input type="checkbox" id="port-fw-2"><span class="s-box"></span>
+        </label>
+        <label class="field">
+          <span class="lab">Send to this instrument</span>
+          <select id="port-filter-2">
+            <option value="1">FLARM traffic and GPS</option>
+            <option value="2">GPS only</option>
+            <option value="3">FLARM traffic only</option>
+            <option value="4">Everything, unfiltered</option>
+            <option value="5">Custom</option>
+            <option value="0">Nothing</option>
+          </select>
+        </label>
+        <div class="pass-list" id="port-pass-2" hidden>
+          <label><input type="checkbox" id="port-pass-gga-2" data-bit="1"><span class="tg">GGA</span></label>
+          <label><input type="checkbox" id="port-pass-rmc-2" data-bit="2"><span class="tg">RMC</span></label>
+          <label><input type="checkbox" id="port-pass-gsa-2" data-bit="4"><span class="tg">GSA</span></label>
+          <label><input type="checkbox" id="port-pass-pgrmz-2" data-bit="8"><span class="tg">PGRMZ</span></label>
+          <label><input type="checkbox" id="port-pass-pflau-2" data-bit="16"><span class="tg">PFLAU</span></label>
+          <label><input type="checkbox" id="port-pass-pflaa-2" data-bit="32"><span class="tg">PFLAA</span></label>
+          <label><input type="checkbox" id="port-pass-other-2" data-bit="128"><span>All other telegrams</span></label>
+        </div>
+      </div>
+      <details class="port-mon" id="port-mon-2">
+        <summary>Live monitor <span class="row-sub">NMEA in and out</span><span class="chev">›</span></summary>
+        <div class="mon-bar">
+          <button class="btn tiny" id="port-mon-pause-2" type="button">Pause</button>
+          <button class="btn tiny" id="port-mon-clear-2" type="button">Clear</button>
+        </div>
+        <div class="mon-log" id="port-mon-log-2"></div>
+      </details>
+    </div>
+  </details>
+</section>
+
+<!-- ═══════════════ SETTINGS › WI-FI ═══════════════ -->
+<section class="view is-push" id="view-wifi" data-view="wifi" data-title="Wi-Fi">
+  <div class="card">
+    <div class="card-body">
+      <label class="field">
+        <span class="lab">Network name</span>
+        <input type="text" id="d-ssid" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <span class="err"></span>
+      </label>
+      <label class="field">
+        <span class="lab">New password <span class="key">8 to 63 characters</span></span>
+        <input type="password" id="d-pass" minlength="8" maxlength="63" autocomplete="new-password" placeholder="Leave empty to keep the current one">
+        <span class="err"></span>
+      </label>
+      <p class="note">Applying restarts the bridge. Phones then have to join the new network.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SETTINGS › BLUETOOTH ═══════════════ -->
+<section class="view is-push" id="view-ble" data-view="ble" data-title="Bluetooth">
+  <div class="card">
+    <div class="card-body">
+      <label class="switch">
+        <span><span class="s-title">Bluetooth</span><span class="s-sub" id="ble-name">For SeeYou Navigator and other Bluetooth apps</span></span>
+        <input type="checkbox" id="d-ble-enabled" checked><span class="s-box"></span>
+      </label>
+      <label class="switch" id="d-ble-include-lx-row">
+        <span><span class="s-title">Include instrument data</span><span class="s-sub">Adds INSTR1 sentences such as $LXWP0. Most apps want FLARM data only.</span></span>
+        <input type="checkbox" id="d-ble-include-lx"><span class="s-box"></span>
+      </label>
+      <p class="note">Applying restarts the bridge.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SETTINGS › FLARM DEVICE ═══════════════ -->
+<section class="view is-push" id="view-flarmcfg" data-view="flarmcfg" data-title="FLARM device">
+  <div class="card">
+    <div class="card-head">
+      <h2>Device</h2>
+      <button class="btn tiny" type="button" id="btn-flarm-refresh" data-needs-flarm>Read from FLARM</button>
+    </div>
+    <div class="card-body">
+      <dl class="kv">
+        <div id="fdi-row-model"><dt>Model</dt><dd id="fdi-model">—</dd></div>
+        <div id="fdi-row-firmware"><dt>Firmware</dt><dd id="fdi-firmware">—</dd></div>
+        <div id="fdi-row-serial"><dt>Serial</dt><dd id="fdi-serial">—</dd></div>
+        <div id="fdi-row-region"><dt>Region</dt><dd id="fdi-region">—</dd></div>
+        <div id="fdi-row-radio-id"><dt>Broadcast ID</dt><dd id="fdi-radio-id">—</dd></div>
+        <div id="fdi-row-features"><dt>Features</dt><dd id="fdi-features">—</dd></div>
+        <div id="fdi-row-obst"><dt>Obstacle database</dt><dd id="fdi-obst">—</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Privacy</h2></div>
+    <div class="card-body">
+      <label class="switch" data-cap-check data-key="PRIV">
+        <span><span class="s-title">Stealth <span class="key">PRIV</span></span><span class="s-sub">Others see you with less detail. Check your club's rules.</span></span>
+        <input type="checkbox" id="p-priv"><span class="s-box"></span>
+      </label>
+      <label class="switch" data-cap-check data-key="NOTRACK">
+        <span><span class="s-title">No tracking <span class="key">NOTRACK</span></span><span class="s-sub">Not shown on tracking websites such as OGN.</span></span>
+        <input type="checkbox" id="p-notrack"><span class="s-box"></span>
+      </label>
+      <label class="switch" data-cap-check data-key="CFLAGS">
+        <span><span class="s-title">Competition mode <span class="key">CFLAGS</span></span><span class="s-sub">Shorter alarm distances and times.</span></span>
+        <input type="checkbox" id="p-comp"><span class="s-box"></span>
+      </label>
+      <label class="field" data-cap-check data-key="ID">
+        <span class="lab">Broadcast ID override <span class="key">6 hex digits</span></span>
+        <input type="text" id="p-icao" maxlength="6" pattern="[0-9A-Fa-f]{6}" placeholder="None: uses the FLARM's own ID" autocapitalize="characters" spellcheck="false">
+        <span class="hint" id="p-icao-hint" hidden>No override set: the FLARM broadcasts its own ID.</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="card" data-cap-check data-key="PCASRANGE">
+    <div class="card-head"><h2>PCAS and ADS-B <span class="tag">PowerFLARM</span></h2></div>
+    <div class="card-body">
+      <div class="grid cols-2">
+        <label class="field" data-cap-check data-key="PCASRANGE">
+          <span class="lab">PCAS range, m <span class="key">PCASRANGE</span></span>
+          <input type="number" id="p-pcas-range" min="0" max="65535" step="100" placeholder="7000" inputmode="numeric">
+        </label>
+        <label class="field" data-cap-check data-key="PCASVRANGE">
+          <span class="lab">PCAS height, m <span class="key">PCASVRANGE</span></span>
+          <input type="number" id="p-pcas-vrange" min="100" max="65535" step="50" placeholder="610" inputmode="numeric">
+        </label>
+        <label class="field" data-cap-check data-key="ADSBRANGE">
+          <span class="lab">ADS-B range, m <span class="key">ADSBRANGE</span></span>
+          <input type="number" id="p-adsb-range" min="0" max="65535" step="100" placeholder="65535" inputmode="numeric">
+        </label>
+        <label class="field" data-cap-check data-key="ADSBVRANGE">
+          <span class="lab">ADS-B height, m <span class="key">ADSBVRANGE</span></span>
+          <input type="number" id="p-adsb-vrange" min="100" max="65535" step="100" placeholder="65535" inputmode="numeric">
+        </label>
+      </div>
+      <label class="switch" data-cap-check data-key="ADSBWARNINGS">
+        <span><span class="s-title">ADS-B warnings <span class="key">ADSBWARNINGS</span></span><span class="s-sub">Alarms for ADS-B traffic. Targets show either way.</span></span>
+        <input type="checkbox" id="p-adsb-warn"><span class="s-box"></span>
+      </label>
+      <label class="switch" data-cap-check data-key="PCASBEEP">
+        <span><span class="s-title">PCAS buzzer <span class="key">PCASBEEP</span></span><span class="s-sub">Beep for transponder targets without a bearing.</span></span>
+        <input type="checkbox" id="p-pcas-beep"><span class="s-box"></span>
+      </label>
+      <label class="switch" data-cap-check data-key="MODESALT">
+        <span><span class="s-title">Own transponder altitude <span class="key">MODESALT</span></span><span class="s-sub">Use your Mode-S altitude instead of the FLARM's barometer.</span></span>
+        <input type="checkbox" id="p-modes-alt"><span class="s-box"></span>
+      </label>
+      <label class="field" data-cap-check data-key="OWNMODEC">
+        <span class="lab">Hide own Mode-C <span class="key">OWNMODEC</span></span>
+        <select id="p-own-modec">
+          <option value="0">Strong (may hide others at your height)</option>
+          <option value="1">Mild (may show your own transponder)</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="card" data-cap-check data-key="NMEAOUT">
+    <div class="card-head"><h2 id="dp1-title">FLARM data port</h2></div>
+    <div class="card-body">
+      <p class="callout warn">The bridge talks to the FLARM through this port. A wrong baud or sentence choice cuts the link.</p>
+      <div class="grid cols-2">
+        <label class="field" data-cap-check data-key="NMEAOUT">
+          <span class="lab">Baud <span class="key" id="dp1-baud-key">BAUD</span></span>
+          <select id="u1-baud">
+            <option value="0">4800</option><option value="1">9600</option>
+            <option value="2" selected>19200</option><option value="3">28800</option>
+            <option value="4">38400</option><option value="5">57600</option>
+            <option value="6">115200</option><option value="7">230400</option>
+          </select>
+        </label>
+        <label class="field" data-cap-check data-key="NMEAOUT">
+          <span class="lab">Sentences <span class="key" id="dp1-nmeaout-key">NMEAOUT</span></span>
+          <select id="u1-nmeaout">
+            <option value="1" selected>Traffic and GPS</option>
+            <option value="2">GPS only</option>
+            <option value="3">Traffic only</option>
+            <option value="0">Off</option>
+          </select>
+        </label>
+      </div>
+      <label class="field" data-cap-check data-key="NMEAOUT">
+        <span class="lab">Protocol version</span>
+        <select id="u1-nmeaout-proto">
+          <option value="0">Latest</option><option value="40">4 and 5</option>
+          <option value="60" selected>6</option><option value="70">7</option>
+          <option value="80">8</option><option value="90">9</option>
+        </select>
+        <span class="hint">Change only for an old device that needs it.</span>
+      </label>
+      <label class="switch" data-cap-check data-key="PCASPFLAU">
+        <span><span class="s-title">PCAS targets as PFLAU <span class="key" id="dp1-pflau-key">PCASPFLAU</span></span><span class="s-sub">Transponder traffic in the alarm sentence.</span></span>
+        <input type="checkbox" id="u1-pcas-pflau"><span class="s-box"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="card" data-cap-check data-key="NMEAOUT2">
+    <div class="card-head"><h2>FLARM data port 2 <span class="tag">PowerFLARM</span></h2></div>
+    <div class="card-body">
+      <p class="note">The FLARM's second port, not the bridge.</p>
+      <div class="grid cols-2">
+        <label class="field" data-cap-check data-key="BAUD2">
+          <span class="lab">Baud <span class="key">BAUD2</span></span>
+          <select id="u-baud">
+            <option value="0">4800</option><option value="1">9600</option>
+            <option value="2" selected>19200</option><option value="3">28800</option>
+            <option value="4">38400</option><option value="5">57600</option>
+            <option value="6">115200</option><option value="7">230400</option>
+          </select>
+        </label>
+        <label class="field" data-cap-check data-key="NMEAOUT2">
+          <span class="lab">Sentences <span class="key">NMEAOUT2</span></span>
+          <select id="u-nmeaout">
+            <option value="1" selected>Traffic and GPS</option>
+            <option value="2">GPS only</option>
+            <option value="3">Traffic only</option>
+            <option value="0">Off</option>
+          </select>
+        </label>
+      </div>
+      <label class="field" data-cap-check data-key="NMEAOUT2">
+        <span class="lab">Protocol version</span>
+        <select id="u-nmeaout-proto">
+          <option value="0">Latest</option><option value="40">4 and 5</option>
+          <option value="60" selected>6</option><option value="70">7</option>
+          <option value="80">8</option><option value="90">9</option>
+        </select>
+      </label>
+      <label class="switch" data-cap-check data-key="PCASPFLAU2">
+        <span><span class="s-title">PCAS targets as PFLAU <span class="key">PCASPFLAU2</span></span><span class="s-sub">Transponder traffic in the alarm sentence.</span></span>
+        <input type="checkbox" id="u-pcas-pflau2"><span class="s-box"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="card" id="sec-recovery">
+    <div class="card-head"><h2>Restart and backup</h2></div>
+    <div class="card-body">
+      <p class="note">Restarting the FLARM stops collision warnings for up to 2 minutes. Never in flight.</p>
+      <div class="btn-col">
+        <button class="btn block" id="btn-recover" type="button">Restart FLARM</button>
+        <button class="btn block" id="btn-recover-aggressive" type="button">Restart FLARM, up to 3 tries</button>
+        <button class="btn block" id="btn-flarm-backup" type="button">Download settings backup</button>
+        <label for="flarm-restore-file" class="btn block">Restore settings from a backup</label>
+        <input id="flarm-restore-file" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p class="note">The backup holds every FLARM setting; reading it takes about 10 seconds.</p>
+    </div>
+  </div>
+
+  <div class="card" id="card-flarm-maint">
+    <div class="card-head"><h2>Erase</h2></div>
+    <div class="card-body">
+      <p class="note">Each asks you to type ERASE. Erased data cannot be recovered.</p>
+      <div class="btn-col">
+        <button class="btn danger block" id="btn-wipe-logs" data-needs-flarm data-cap-hide type="button" data-cap-check data-key="CLEARLOGS">Erase all flight logs</button>
+        <button class="btn danger block" id="btn-wipe-obst" data-needs-flarm data-cap-hide type="button" data-cap-check data-key="CLEAROBST">Erase the obstacle database</button>
+        <button class="btn danger block" id="btn-wipe-all" data-needs-flarm data-cap-hide type="button" data-cap-check data-key="CLEARMEM">Erase flight logs and obstacles</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SETTINGS › LIBRARIES ═══════════════ -->
+<section class="view is-push" id="view-library" data-view="library" data-title="Libraries">
+  <nav class="seg" role="tablist" aria-label="Library">
+    <button type="button" data-pane="pilots" aria-pressed="true">Pilots</button>
+    <button type="button" data-pane="waypoints" aria-pressed="false">Waypoints</button>
+    <button type="button" data-pane="tasks" aria-pressed="false">Tasks</button>
+    <button type="button" data-pane="ddb" aria-pressed="false">Aircraft</button>
+  </nav>
+
+  <div class="pane on" id="lib-pane-pilots" data-pane="pilots">
+    <div class="card">
+      <div class="card-head"><h2>Pilots <span class="count-pill" id="pilots-n">0</span></h2></div>
+      <div class="card-body">
+        <div class="search-wrap">
+          <input type="search" id="pl-search" placeholder="Search" aria-label="Search pilots">
+          <button class="btn" id="btn-add-pilot" type="button">+ Add</button>
+        </div>
+        <div class="rowcards" id="pilots-rows"></div>
+        <button class="btn primary block" id="btn-save-pilots" type="button">Save pilots</button>
+      </div>
+    </div>
+    <details class="card fold" id="sec-pl-import">
+      <summary><span class="row-main"><b>Import and export</b><span class="row-sub">pilots.json from a file or the SD card</span></span><span class="chev">›</span></summary>
+      <div class="fold-body">
+        <div class="imp-source-row">
+          <label class="imp-radio"><input type="radio" name="pl-imp-source" value="file" checked><span><b>From a file</b><em>pilots.json</em></span></label>
+          <input type="file" id="pl-imp-file" accept=".json,application/json">
+        </div>
+        <div class="imp-source-row">
+          <label class="imp-radio"><input type="radio" name="pl-imp-source" value="sd"><span><b>From the SD card</b><em id="pl-imp-sd-status">No SD card</em></span></label>
+          <div class="imp-sd-pick">
+            <select id="pl-imp-sd-file" disabled aria-label="File on the SD card"><option value="">Pick a file</option></select>
+            <button class="btn" id="btn-pl-imp-sd-refresh" type="button" aria-label="Refresh">↻</button>
+          </div>
+        </div>
+        <button class="btn primary block" id="btn-pl-import" type="button">Import (replaces the list)</button>
+        <div class="btn-row">
+          <button class="btn" id="btn-pl-export-pc" type="button">Export</button>
+          <button class="btn" id="btn-pl-export-sd" type="button" disabled>To SD</button>
+          <button class="btn" id="btn-pl-export-sd-as" type="button" disabled>To SD as…</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="pane" id="lib-pane-waypoints" data-pane="waypoints">
+    <div class="card">
+      <div class="card-head"><h2>Waypoints <span class="count-pill" id="wp-n">0</span></h2></div>
+      <div class="card-body">
+        <div class="search-wrap">
+          <input type="search" id="wp-search" placeholder="Search" aria-label="Search waypoints">
+          <button class="btn" id="btn-add-wpl" type="button">+ Add</button>
+        </div>
+        <div class="rowcards" id="wp-rows-list"></div>
+        <button class="btn primary block" id="btn-save-wp" type="button">Save waypoints</button>
+      </div>
+    </div>
+    <details class="card fold" id="sec-wp-import">
+      <summary><span class="row-main"><b>Import and export</b><span class="row-sub">.cup, .gpx or .csv from a file or the SD card</span></span><span class="chev">›</span></summary>
+      <div class="fold-body">
+        <div class="imp-source-row">
+          <label class="imp-radio"><input type="radio" name="imp-source" value="file" checked><span><b>From a file</b><em>.cup, .gpx or .csv</em></span></label>
+          <input type="file" id="imp-file" accept=".cup,.gpx,.csv,.txt,text/*">
+        </div>
+        <div class="imp-source-row">
+          <label class="imp-radio"><input type="radio" name="imp-source" value="sd"><span><b>From the SD card</b><em id="imp-sd-status">No SD card</em></span></label>
+          <div class="imp-sd-pick">
+            <select id="imp-sd-file" disabled aria-label="File on the SD card"><option value="">Pick a file</option></select>
+            <button class="btn" id="btn-imp-sd-refresh" type="button" aria-label="Refresh">↻</button>
+          </div>
+        </div>
+        <button class="btn primary block" id="btn-preview-imp" type="button">Preview import</button>
+        <div class="btn-row">
+          <button class="btn" id="btn-export-pc" type="button">Export</button>
+          <button class="btn" id="btn-export-sd" type="button" disabled>To SD</button>
+          <button class="btn" id="btn-export-sd-as" type="button" disabled>To SD as…</button>
+        </div>
+      </div>
+    </details>
+    <div id="wp-preview-modal" class="wp-modal" hidden>
+      <div class="wp-modal-card">
+        <h3 id="wp-pv-title">Preview import</h3>
+        <p id="wp-pv-summary" class="note"></p>
+        <div class="scroll-x">
+          <table class="minitable" id="wp-pv-table">
+            <thead><tr><th>Name</th><th>Lat</th><th>Lon</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="wp-pv-warnings" class="note"></div>
+        <div class="btn-row">
+          <button class="btn" id="btn-pv-cancel" type="button">Cancel</button>
+          <button class="btn primary grow" id="btn-pv-commit" type="button">Replace waypoints</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="lib-pane-tasks" data-pane="tasks">
+    <div class="card">
+      <div class="card-head"><h2>Saved tasks <span class="count-pill" id="tasks-n">0</span></h2></div>
+      <div class="card-body">
+        <div class="rowcards" id="tasks-rows"></div>
+        <p class="note" id="tasks-empty" hidden>No saved tasks yet. On Task, tap "Save as task".</p>
+      </div>
+    </div>
+    <details class="card fold" id="sec-tk-import">
+      <summary><span class="row-main"><b>Import and export</b><span class="row-sub">tasks.json from a file or the SD card</span></span><span class="chev">›</span></summary>
+      <div class="fold-body">
+        <div class="imp-source-row">
+          <label class="imp-radio"><input type="radio" name="tk-imp-source" value="file" checked><span><b>From a file</b><em>tasks.json</em></span></label>
+          <input type="file" id="tk-imp-file" accept=".json,application/json">
+        </div>
+        <div class="imp-source-row">
+          <label class="imp-radio"><input type="radio" name="tk-imp-source" value="sd"><span><b>From the SD card</b><em id="tk-imp-sd-status">No SD card</em></span></label>
+          <div class="imp-sd-pick">
+            <select id="tk-imp-sd-file" disabled aria-label="File on the SD card"><option value="">Pick a file</option></select>
+            <button class="btn" id="btn-tk-imp-sd-refresh" type="button" aria-label="Refresh">↻</button>
+          </div>
+        </div>
+        <button class="btn primary block" id="btn-tk-import" type="button">Import (replaces the list)</button>
+        <div class="btn-row">
+          <button class="btn" id="btn-tk-export-pc" type="button">Export</button>
+          <button class="btn" id="btn-tk-export-sd" type="button" disabled>To SD</button>
+          <button class="btn" id="btn-tk-export-sd-as" type="button" disabled>To SD as…</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="pane" id="lib-pane-ddb" data-pane="ddb">
+    <div class="card">
+      <div class="card-head"><h2>Aircraft database <span class="count-pill" id="ddb-count">0</span></h2></div>
+      <div class="card-body">
+        <p class="note">With a FlarmNet file on the SD card, the radar shows competition numbers and registrations.</p>
+        <dl class="kv">
+          <div><dt>File</dt><dd id="ddb-active-name">—</dd></div>
+          <div><dt>Status</dt><dd id="ddb-status">—</dd></div>
+        </dl>
+        <button class="btn block" id="btn-ddb-delete" type="button">Delete from the SD card</button>
+      </div>
+    </div>
+    <details class="card fold" id="sec-ddb-import">
+      <summary><span class="row-main"><b>Upload a FlarmNet file</b><span class="row-sub">The JSON file from flarmnet.org</span></span><span class="chev">›</span></summary>
+      <div class="fold-body">
+        <p class="note">Download the JSON file from <a href="https://www.flarmnet.org/files/downloads/" target="_blank" rel="noopener">flarmnet.org</a>. It is about 2 MB and stays on the SD card only, so names disappear when the card is out.</p>
+        <div class="imp-source-row">
+          <label class="imp-radio"><input type="radio" name="ddb-imp-source" value="file" checked><span><b>From a file</b><em>FlarmNet .json</em></span></label>
+          <input type="file" id="ddb-imp-file" accept=".json,application/json">
+        </div>
+        <div class="imp-source-row">
+          <label class="imp-radio"><input type="radio" name="ddb-imp-source" value="sd"><span><b>From the SD card</b><em id="ddb-imp-sd-status">No SD card</em></span></label>
+          <div class="imp-sd-pick">
+            <select id="ddb-imp-sd-file" disabled aria-label="File on the SD card"><option value="">Pick a file</option></select>
+            <button class="btn" id="btn-ddb-imp-sd-refresh" type="button" aria-label="Refresh">↻</button>
+          </div>
+        </div>
+        <div class="dl-bar" id="ddb-bar" hidden><i id="ddb-bar-fill"></i></div>
+        <button class="btn primary block" id="btn-ddb-activate" type="button" disabled>Use this file</button>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ═══════════════ SETTINGS › SD CARD ═══════════════ -->
+<section class="view is-push" id="view-sd" data-view="sd" data-title="SD card">
+  <div class="card">
+    <div class="card-head">
+      <h2>Card <span class="tag" id="sd-chip">—</span></h2>
+      <button class="btn tiny" id="btn-sd-refresh" type="button">Refresh</button>
+    </div>
+    <div class="card-body">
+      <dl class="kv">
+        <div><dt>Status</dt><dd id="sd-state">—</dd></div>
+        <div><dt>Free of total</dt><dd id="sd-space">—</dd></div>
+      </dl>
+      <p class="callout" id="sd-space-warn" hidden></p>
+      <p class="note" id="sd-hint">Checking the card…</p>
+      <div id="sd-format-row" hidden>
+        <p class="note"><b>The card cannot be read.</b> Formatting (FAT32) erases everything on it.</p>
+        <button class="btn danger block" id="btn-sd-format" type="button">Format card</button>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="card-sd-folders" hidden>
+    <div class="card-head"><h2>Folders</h2></div>
+    <div class="card-body">
+      <details class="sd-folder" id="sd-folder-flights" open>
+        <summary><span><b>flights</b> <span class="row-sub" id="sd-c-flights">—</span></span><span class="chev">›</span></summary>
+        <ul class="list sd-folder-list" id="sd-list"></ul>
+      </details>
+      <details class="sd-folder" id="sd-folder-pilots">
+        <summary><span><b>pilots</b> <span class="row-sub" id="sd-c-pilots">—</span></span><span class="chev">›</span></summary>
+        <ul class="list sd-folder-list" id="sd-pilots-list"></ul>
+        <button class="btn tiny" type="button" data-sd-deeplink="library:pilots">Open in Libraries</button>
+      </details>
+      <details class="sd-folder" id="sd-folder-waypoints">
+        <summary><span><b>waypoints</b> <span class="row-sub" id="sd-c-waypoints">—</span></span><span class="chev">›</span></summary>
+        <ul class="list sd-folder-list" id="sd-wp-list"></ul>
+        <button class="btn tiny" type="button" data-sd-deeplink="library:waypoints">Open in Libraries</button>
+      </details>
+      <details class="sd-folder" id="sd-folder-tasks">
+        <summary><span><b>tasks</b> <span class="row-sub" id="sd-c-tasks">—</span></span><span class="chev">›</span></summary>
+        <ul class="list sd-folder-list" id="sd-tk-list"></ul>
+        <button class="btn tiny" type="button" data-sd-deeplink="library:tasks">Open in Libraries</button>
+      </details>
+      <details class="sd-folder" id="sd-folder-ddb">
+        <summary><span><b>ddb</b> <span class="row-sub" id="sd-c-ddb">—</span></span><span class="chev">›</span></summary>
+        <ul class="list sd-folder-list" id="sd-ddb-list"></ul>
+        <button class="btn tiny" type="button" data-sd-deeplink="library:ddb">Open in Libraries</button>
+      </details>
+      <details class="sd-folder" id="sd-folder-firmware">
+        <summary><span><b>firmware</b> <span class="row-sub" id="sd-c-firmware">—</span></span><span class="chev">›</span></summary>
+        <ul class="list sd-folder-list" id="sd-fw-list"></ul>
+        <button class="btn tiny" type="button" data-sd-deeplink="firmware">Open Firmware</button>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SETTINGS › PHONE CHARGING ═══════════════ -->
+<section class="view is-push" id="view-charge" data-view="charge" data-title="Phone charging">
+  <div class="card" id="card-charge">
+    <div class="card-body">
+      <label class="switch" id="d-charge-row">
+        <span><span class="s-title">Phone charging</span><span class="s-sub">USB-A port, up to 1 A. Applies at once.</span></span>
+        <input type="checkbox" id="d-charge-enabled" checked><span class="s-box"></span>
+      </label>
+      <details class="info">
+        <summary>When does the bridge pause charging?</summary>
+        <p>When the processor runs hot (85 °C), when the port is shorted or overloaded (it retries after 5 minutes), and while a computer is connected for programming. A phone that draws the full 1 A keeps charging.</p>
+      </details>
+      <dl class="kv">
+        <div><dt>Port</dt><dd id="chg-state">—</dd></div>
+        <div><dt>Fault line</dt><dd id="chg-fault">—</dd></div>
+        <div id="chg-vbus-row" hidden><dt>Port voltage</dt><dd id="chg-vbus">—</dd></div>
+        <div><dt>Processor</dt><dd id="chg-die">—</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SETTINGS › DISPLAY AND LEDS ═══════════════ -->
+<section class="view is-push" id="view-display" data-view="display" data-title="Display and LEDs">
+  <div class="card">
+    <div class="card-head"><h2>Portal colours</h2></div>
+    <div class="card-body">
+      <div class="seg seg-radio" role="radiogroup" aria-label="Portal colours">
+        <label><input type="radio" name="theme" value="auto" checked><span>Phone</span></label>
+        <label><input type="radio" name="theme" value="day"><span>Day</span></label>
+        <label><input type="radio" name="theme" value="night"><span>Night</span></label>
+      </div>
+      <p class="note">Phone follows the phone's light or dark setting. Applies to this phone only.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Status LEDs on the bridge</h2></div>
+    <div class="card-body">
+      <div class="seg seg-radio" role="radiogroup" aria-label="Status LEDs">
+        <label><input type="radio" name="led-mode" value="on"><span>On</span></label>
+        <label><input type="radio" name="led-mode" value="dim"><span>Dim</span></label>
+        <label><input type="radio" name="led-mode" value="off"><span>Off</span></label>
+      </div>
+      <p class="note">Applies at once. Button feedback stays bright; with Off, a fault still shows, dimmed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SETTINGS › FIRMWARE ═══════════════ -->
+<section class="view is-push" id="view-firmware" data-view="firmware" data-title="Firmware">
+  <div class="card">
+    <div class="card-head"><h2>Bridge firmware</h2></div>
+    <div class="card-body">
+      <dl class="kv">
+        <div><dt>Version</dt><dd id="fw-version">—</dd></div>
+        <div><dt>Running slot</dt><dd id="fw-running">—</dd></div>
+        <div><dt>Next slot</dt><dd id="fw-next">—</dd></div>
+      </dl>
+      <p class="note">Updates the bridge, not the FLARM. Pick the OpenSoaringBridge firmware file (<span class="mono">.bin</span>); the bridge checks it, flashes the spare slot and restarts. A build that does not start goes back to the old one by itself.</p>
+      <p class="note"><b>Leave the bridge switched on for one minute after an update.</b> If the power goes off in the first 30 seconds, the bridge returns to the old firmware at the next start.</p>
+      <label class="field">
+        <span class="lab">Firmware file</span>
+        <input type="file" id="fw-file" accept=".bin">
+      </label>
+      <div class="dl-bar" id="fw-bar" hidden><i id="fw-bar-fill"></i></div>
+      <div class="dl-pct" id="fw-pct-wrap" hidden><span id="fw-pct">0</span>%</div>
+      <button class="btn primary block" id="btn-fw-upload" type="button" disabled>Flash and restart</button>
+    </div>
+  </div>
+  <div class="card" id="sec-fw-sd">
+    <div class="card-head"><h2>From the SD card</h2><span class="row-sub" id="fw-sd-status">checking…</span></div>
+    <div class="card-body">
+      <p class="note">Copy the .bin to the SD card, in the root or in a folder called firmware. Insert the card and restart the bridge: it installs a new image by itself, once. Or pick the file here.</p>
+      <div class="imp-sd-pick">
+        <select id="fw-sd-file" disabled aria-label="Firmware file on the SD card"><option value="">Pick a file</option></select>
+        <button class="btn" id="btn-fw-sd-refresh" type="button" aria-label="Refresh">↻</button>
+      </div>
+      <button class="btn primary block" id="btn-fw-sd-flash" type="button" disabled>Flash from SD and restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ TOOLS › LIVE MONITOR ═══════════════ -->
+<section class="view is-push" id="view-live" data-view="live" data-title="Live monitor">
+  <div class="card">
+    <div class="card-head"><h2>Now</h2><span class="row-sub" id="lv-wsstate">disconnected</span></div>
+    <div class="card-body">
+      <dl class="kv">
+        <div><dt>FLARM link</dt><dd id="lv-link">—</dd></div>
+        <div><dt>FLARM baud</dt><dd id="lv-flarm-baud">—</dd></div>
+        <div><dt>GPS fix</dt><dd id="lv-fix">—</dd></div>
+        <div><dt>Satellites</dt><dd id="lv-sats">—</dd></div>
+        <div><dt>HDOP</dt><dd id="lv-hdop">—</dd></div>
+        <div><dt>Position</dt><dd id="lv-pos">—</dd></div>
+        <div><dt>Altitude</dt><dd id="lv-alt">—</dd></div>
+        <div><dt>Track</dt><dd id="lv-track">—</dd></div>
+        <div><dt>Ground speed</dt><dd id="lv-gs">—</dd></div>
+        <div><dt>Alarm</dt><dd id="lv-alarm">—</dd></div>
+        <div><dt>FLARM sending</dt><dd id="lv-tx">—</dd></div>
+        <div><dt>FLARM power</dt><dd id="lv-pwr">—</dd></div>
+        <div><dt>NMEA lines</dt><dd id="lv-lines">—</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>FLARM NMEA</h2><button class="btn tiny" type="button" id="lv-pause">Pause</button></div>
+    <div class="card-body"><pre id="lv-nmea" class="mon-log tall" aria-live="off"></pre></div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <label class="switch">
+        <span><span class="s-title">UART1 byte trace</span><span class="s-sub">Logs every FLARM byte to the USB console. For debugging only.</span></span>
+        <input type="checkbox" id="d-uart-trace"><span class="s-box"></span>
+      </label>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ TOOLS › RF TEST ═══════════════ -->
+<section class="view is-push" id="view-rf" data-view="rf" data-title="RF test">
+  <div class="card">
+    <div class="card-head"><h2>Counters</h2><button class="btn tiny" type="button" id="rf-reset">Reset</button></div>
+    <div class="card-body">
+      <dl class="kv">
+        <div><dt>Bridge up</dt><dd id="rf-uptime">—</dd></div>
+        <div><dt>Counting for</dt><dd id="rf-since">—</dd></div>
+      </dl>
+      <p class="note">Reset at each new position. If "Bridge up" falls back, the bridge restarted and the counters started over.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Wi-Fi clients</h2></div>
+    <div class="card-body">
+      <div id="rf-wifi"></div>
+      <p class="note">Signal as the bridge hears the phone. <span class="rf-good">Green</span> above −70 dBm, <span class="rf-mid">amber</span> −70 to −80, <span class="rf-bad">red</span> below −80.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Bluetooth</h2></div>
+    <div class="card-body"><div id="rf-ble"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Test stream</h2><span class="row-sub" id="rf-stream-lines"></span></div>
+    <div class="card-body">
+      <label class="switch">
+        <span><span class="s-title">Send a dummy GPS position</span><span class="s-sub">To apps on the FLARM TCP port and Bluetooth, once a second. Ground tests only; it stops when real FLARM data arrives.</span></span>
+        <input type="checkbox" id="rf-stream"><span class="s-box"></span>
+      </label>
+      <p class="note" id="rf-stream-note" hidden>Stopped: real FLARM data is arriving.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- One save bar for the open settings page; counts the changed fields. -->
+<div class="savebar" id="savebar" hidden>
+  <span class="sb-count" id="sb-count">1 change</span>
+  <button type="button" class="btn" id="sb-undo">Undo</button>
+  <button type="button" class="btn primary" id="sb-apply">Apply</button>
+</div>
+
+<nav class="tabbar" aria-label="Main">
+  <button type="button" data-tab="traffic" aria-current="page">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 L18.4 5.6"/></svg>
+    Traffic
+  </button>
+  <button type="button" data-tab="status">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 H7 L9.5 6 L14 18 L16.5 12 H21"/></svg>
+    Status
+  </button>
+  <button type="button" data-tab="task">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21 V4 M6 4 H17 L14.5 8 L17 12 H6"/></svg>
+    Task
+  </button>
+  <button type="button" data-tab="flights">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 H22 M12 11 V7 M12 11 V18 M9 18 H15"/></svg>
+    Flights<i class="tab-dot" id="flights-dot" hidden></i>
+  </button>
+  <button type="button" data-tab="settings">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7 H14 M18 7 H20 M4 17 H8 M12 17 H20"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    Settings
+  </button>
+</nav>
+
+<!-- Target detail sheet, opened by tapping a radar target or a Nearby row. -->
+<div class="ft-target-drawer" id="ft-target-drawer" hidden>
+  <div class="ft-target-card" role="dialog" aria-labelledby="ft-tt-title">
+    <div class="ft-target-head">
+      <h3 id="ft-tt-title">Target</h3>
+      <button class="x" id="ft-tt-close" type="button" aria-label="Close">×</button>
+    </div>
+    <dl class="kv" id="ft-tt-kv"></dl>
+  </div>
+</div>
+
+<!-- IGC download progress, fed by the /ws "archive" topic. -->
+<div class="dl-modal" id="dl-modal" role="dialog" aria-label="Downloading flight" aria-live="polite">
+  <div class="dl-card">
+    <h3 id="dl-title">Reading the flight…</h3>
+    <div class="sub">Flight —</div>
+    <div class="dl-bar"><i id="dl-bar-fill"></i></div>
+    <div class="dl-pct"><span id="dl-pct">0</span>%</div>
+    <div class="btn-row end">
+      <button class="btn tiny" type="button" id="dl-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Flights read by "Save N flights", waiting for the pilot to save them.
+     See openSavesModal(): browsers save one file per tap. -->
+<dialog class="modal" id="saves-modal" aria-labelledby="saves-title">
+  <div class="modal-body">
+    <h3 id="saves-title">Flights ready</h3>
+    <p class="modal-text" id="saves-text"></p>
+    <ul class="saves-list" id="saves-list"></ul>
+  </div>
+  <div class="modal-foot">
+    <button type="button" class="btn" id="saves-done">Done</button>
+    <button type="button" class="btn primary" id="saves-zip">Save all (.zip)</button>
+  </div>
+</dialog>
+
+<!-- Shared confirm / prompt dialog; see openConfirm() / openPrompt(). -->
+<dialog class="modal" id="confirm-modal" aria-labelledby="cm-title">
+  <form method="dialog" class="modal-form">
+    <div class="modal-body">
+      <h3 id="cm-title">Confirm</h3>
+      <p class="modal-text" id="cm-text"></p>
+      <label class="modal-input" id="cm-input-wrap" hidden>
+        <span class="lab" id="cm-input-lab">Value</span>
+        <input type="text" id="cm-input" autocomplete="off">
+      </label>
+      <label class="modal-confirm-input" id="cm-confirm-wrap" hidden>
+        <span class="lab" id="cm-confirm-lab">Type the word above to confirm:</span>
+        <input type="text" id="cm-confirm" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="cm-cancel" value="cancel">Cancel</button>
+      <button type="submit" class="btn primary confirm" id="cm-ok" value="ok">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* INJECT_JS */
+</script>
+</body>
+</html>

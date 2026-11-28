@@ -1,0 +1,13 @@
+{
+  "_description": "Head-on closure. Ownship east at 45 kt, target west at 50 kt — combined closure ~95 kt. Symbol should point DOWN on heading-up radar (track 270 vs own 90 → 180° rotation). Position drifts toward centre fast. Useful to verify the alarm-banner / radar response under high closure rate when the simulator dials up the alarm field.",
+  "own":   { "lat": 51.24, "lon": 5.358, "alt": 250, "gs": 45, "track": 90 },
+  "duration_s": 20,
+  "rate_hz": 1.0,
+  "targets": [
+    {
+      "id": "DDEEFF",
+      "rel_n": 0, "rel_e": 1500, "rel_v": 0,
+      "track": 270, "gs": 50, "acft": 8, "alarm": 0
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OpenSoaringBridge V1.0 (V4.0 spin) — Bottom Silkscreen (branding + legend), updated 2026-11-02
+  Board: 70 mm x 55 mm  (actual outline 2755 x 2165 mil)
+  Successor to silkscreen_back_V3.svg — same layout; only the version line changed. Content re-checked against the V4.0 BOM (F1 0452005 5 A, D2 SMAJ15A, P1/P2/P3 rot 180).
+
+  PLACEMENT
+  - Import onto the BOTTOM silk layer in EasyEDA. EasyEDA mirrors the
+    artwork automatically, so this is drawn TOP-VIEW-readable: when you
+    flip the board to the back, text reads correctly.
+  - Drop it into a bottom-side keepout-free zone and nudge to taste; the
+    content sits in a centred ~8..63 x / 13..49 y window with margin.
+
+  PIN ORDER (terminals, read LEFT -> RIGHT as viewed from the TOP/wiring
+  side). P1/P2/P3 are mounted rot 180 on the PCB, so pin 1 is on the
+  RIGHT — the labels below already account for that. Do NOT reorder by
+  pin number.
+
+  AUDIT NOTE: SVG text is vectorised on import, so it is NOT a STRING
+  record. The programmatic `silk audit` (which scans STRING records)
+  will NOT see this branding. To satisfy that contract check, ALSO drop
+  a plain EasyEDA text object "OpenSoaringBridge" anywhere on silk.
+-->
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="70mm" height="55mm"
+     viewBox="0 0 70 55"
+     version="1.1">
+
+  <!-- =========== TITLE + LOGO ROW =========== -->
+  <text x="8" y="16.6" font-family="Arial, sans-serif" font-size="2.6" font-weight="bold" fill="black">OpenSoaringBridge</text>
+  <text x="8" y="18.8" font-family="Arial, sans-serif" font-size="1.0" fill="black">V1.0  -  FLARM / instrument WiFi bridge</text>
+
+  <!-- RVdB.dev logo (carried over from v1.0) -->
+  <g transform="translate(50.5, 12.6) scale(0.052)" fill="black" stroke="black">
+    <polygon points="16,6 172,6 182,16 182,88 172,98 16,98 6,88 6,16"
+      fill="none" stroke-width="2.5" stroke-linejoin="miter"/>
+    <text x="94" y="56" text-anchor="middle"
+      font-family="Arial, sans-serif" font-weight="700" font-size="40"
+      letter-spacing="2" stroke="none">RVdB</text>
+    <line x1="18" y1="66" x2="170" y2="66" stroke-width="1"/>
+    <text x="170" y="84" text-anchor="end"
+      font-family="monospace" font-weight="400" font-size="13"
+      letter-spacing="1" stroke="none">.dev</text>
+  </g>
+
+  <!-- separator -->
+  <line x1="8" y1="19.6" x2="63" y2="19.6" stroke="black" stroke-width="0.15"/>
+
+  <!-- =========== ROW 1: P1 / P2 / P3 =========== -->
+  <!-- box 17 x 6.5 -->
+
+  <!-- P1 12V IN (2-pin, rot 180 -> pin1 +12V on right; L->R = GND +12V) -->
+  <rect x="8" y="20.5" width="17" height="6.5" fill="none" stroke="black" stroke-width="0.15"/>
+  <text x="8.5" y="22.3" font-family="Arial, sans-serif" font-size="1.1" font-weight="bold" fill="black">P1  12V IN</text>
+  <text x="8.5" y="24.0" font-family="Arial, sans-serif" font-size="0.95" fill="black">GND      +12V</text>
+  <text x="8.5" y="25.6" font-family="Arial, sans-serif" font-size="0.85" fill="black">9-16 VDC, 5 A fuse</text>
+  <text x="8.5" y="26.7" font-family="Arial, sans-serif" font-size="0.85" fill="black">reverse-prot, TVS 15V</text>
+
+  <!-- P2 INSTR1 (3-pin, rot 180 -> L->R = GND TX RX) -->
+  <rect x="27" y="20.5" width="17" height="6.5" fill="none" stroke="black" stroke-width="0.15"/>
+  <text x="27.5" y="22.3" font-family="Arial, sans-serif" font-size="1.1" font-weight="bold" fill="black">P2  INSTR1</text>
+  <text x="27.5" y="24.0" font-family="Arial, sans-serif" font-size="0.95" fill="black">GND    TX    RX</text>
+  <text x="27.5" y="25.6" font-family="Arial, sans-serif" font-size="0.85" fill="black">RS-232 to vario /</text>
+  <text x="27.5" y="26.7" font-family="Arial, sans-serif" font-size="0.85" fill="black">instrument</text>
+
+  <!-- P3 INSTR2 (3-pin, rot 180 -> L->R = GND TX RX) -->
+  <rect x="46" y="20.5" width="17" height="6.5" fill="none" stroke="black" stroke-width="0.15"/>
+  <text x="46.5" y="22.3" font-family="Arial, sans-serif" font-size="1.1" font-weight="bold" fill="black">P3  INSTR2</text>
+  <text x="46.5" y="24.0" font-family="Arial, sans-serif" font-size="0.95" fill="black">GND    TX    RX</text>
+  <text x="46.5" y="25.6" font-family="Arial, sans-serif" font-size="0.85" fill="black">RS-232, 2nd</text>
+  <text x="46.5" y="26.7" font-family="Arial, sans-serif" font-size="0.85" fill="black">instrument</text>
+
+  <!-- =========== ROW 2: J1/J2 / USB-A / SW1 =========== -->
+
+  <!-- J1/J2 RJ45: J1 = FLARM (TX+RX), J2 = listen-only display (pin 3 NC), 12V out via F2+D6 (V4.0) -->
+  <rect x="8" y="28" width="17" height="6.5" fill="none" stroke="black" stroke-width="0.15"/>
+  <text x="8.5" y="29.8" font-family="Arial, sans-serif" font-size="1.1" font-weight="bold" fill="black">J1/J2  FLARM</text>
+  <text x="8.5" y="31.5" font-family="Arial, sans-serif" font-size="0.85" fill="black">J1 = FLARM, data + 12V out</text>
+  <text x="8.5" y="32.7" font-family="Arial, sans-serif" font-size="0.85" fill="black">J2 = display, listen only</text>
+  <text x="8.5" y="33.9" font-family="Arial, sans-serif" font-size="0.85" fill="black">one active bridge only</text>
+
+  <!-- USB-A charge -->
+  <rect x="27" y="28" width="17" height="6.5" fill="none" stroke="black" stroke-width="0.15"/>
+  <text x="27.5" y="29.8" font-family="Arial, sans-serif" font-size="1.1" font-weight="bold" fill="black">USB-A  CHARGE</text>
+  <text x="27.5" y="31.5" font-family="Arial, sans-serif" font-size="0.85" fill="black">5V 1A out, cur-limited</text>
+  <text x="27.5" y="32.7" font-family="Arial, sans-serif" font-size="0.85" fill="black">auto-reset, charge phone</text>
+  <text x="27.5" y="33.9" font-family="Arial, sans-serif" font-size="0.85" fill="black">not a data port in RUN</text>
+
+  <!-- SW1 PROG/RUN -->
+  <rect x="46" y="28" width="17" height="6.5" fill="none" stroke="black" stroke-width="0.15"/>
+  <text x="46.5" y="29.8" font-family="Arial, sans-serif" font-size="1.1" font-weight="bold" fill="black">SW1  PROG/RUN</text>
+  <text x="46.5" y="31.5" font-family="Arial, sans-serif" font-size="0.85" fill="black">RUN = normal / charge</text>
+  <text x="46.5" y="32.7" font-family="Arial, sans-serif" font-size="0.85" fill="black">PROG = USB flash</text>
+  <text x="46.5" y="33.9" font-family="Arial, sans-serif" font-size="0.85" font-weight="bold" fill="black">PROG: unplug P1 + FLARM!</text>
+
+  <!-- separator -->
+  <line x1="8" y1="35.6" x2="63" y2="35.6" stroke="black" stroke-width="0.15"/>
+
+  <!-- =========== ELECTRICAL + FUNCTION =========== -->
+  <text x="8" y="37.4" font-family="Arial, sans-serif" font-size="1.0" font-weight="bold" fill="black">ELECTRICAL</text>
+  <text x="8" y="38.9" font-family="Arial, sans-serif" font-size="0.85" fill="black">12V in, 9-16V range</text>
+  <text x="8" y="40.1" font-family="Arial, sans-serif" font-size="0.85" fill="black">reverse-polarity protected</text>
+  <text x="8" y="41.3" font-family="Arial, sans-serif" font-size="0.85" fill="black">5 A fuse, TVS 15V (SMAJ15A)</text>
+  <text x="8" y="42.5" font-family="Arial, sans-serif" font-size="0.85" fill="black">ESP32-S3, 5V + 3V3 rails</text>
+
+  <text x="37" y="37.4" font-family="Arial, sans-serif" font-size="1.0" font-weight="bold" fill="black">FUNCTION</text>
+  <text x="37" y="38.9" font-family="Arial, sans-serif" font-size="0.85" fill="black">WiFi AP, NMEA TCP/BLE</text>
+  <text x="37" y="40.1" font-family="Arial, sans-serif" font-size="0.85" fill="black">FLARM &lt;-&gt; instrument bridge</text>
+  <text x="37" y="41.3" font-family="Arial, sans-serif" font-size="0.85" fill="black">IGC download over HTTP</text>
+  <text x="37" y="42.5" font-family="Arial, sans-serif" font-size="0.85" fill="black">SD card: IGC flights + OTA</text>
+
+  <!-- footer -->
+  <line x1="8" y1="44.0" x2="63" y2="44.0" stroke="black" stroke-width="0.15"/>
+  <text x="8" y="45.8" font-family="monospace" font-size="0.85" fill="black">opensoaringbridge  -  RVdB.dev</text>
+  <text x="63" y="45.8" text-anchor="end" font-family="Arial, sans-serif" font-size="0.85" fill="black">RoHS  -  designed in EU</text>
+
+</svg>

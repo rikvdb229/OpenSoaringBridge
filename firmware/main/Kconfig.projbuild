@@ -1,0 +1,23 @@
+menu "ClassicFlarmBridge — Board"
+
+    # One board family is supported: the 3-port OpenSoaringBridge. FLARM on
+    # UART1 (TX IO10 / RX IO9), INSTR1 on UART0 through the GPIO matrix
+    # (TX IO14 / RX IO13), INSTR2 on UART2 (TX IO11 / RX IO12), console on
+    # native USB-Serial-JTAG. The older 2-port "v2" map was removed on
+    # 2026-11-23: that board was never built.
+    config CFB_PCB_V3_2
+        bool "OSB V1.0 board: LEDs on IO21/IO47, recovery button on IO48"
+        default y
+        help
+            On (the default) for the OpenSoaringBridge V1.0 board: status
+            LED on IO21, WiFi LED on IO47, recovery push-button on IO48
+            (active-low, 10k pull-up), CHG_EN on IO40 for the USB-A charge
+            switch and VBUS_SENSE on IO2. It also turns the SD card on by
+            default (CFB_SD_ENABLE).
+
+            Turn it off only for an ESP32-S3 devkit on a breadboard, which
+            has its LED on IO48. Never flash an OSB V1.0 board with it off:
+            IO48 is then driven as the LED output, and pressing the recovery
+            button shorts it to GND.
+
+endmenu

@@ -1,0 +1,3 @@
+add_executable(test_port_config test_port_config.cpp)
+target_link_libraries(test_port_config PRIVATE port_config GTest::gtest_main)
+gtest_discover_tests(test_port_config)

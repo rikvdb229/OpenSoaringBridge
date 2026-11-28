@@ -1,0 +1,8 @@
+# Wokwi simulation of the V3.2 board (ESP32 side only: LEDs, recovery
+# button, charge-fault input, SD card). The default build is the V3.2
+# profile, so build it first with a plain `idf.py build`.
+# Not simulated by Wokwi: BLE, the MAX3232 / RS-232 side, the power stage.
+[wokwi]
+version = 1
+firmware = 'build/flasher_args.json'
+elf = 'build/open_soaring_bridge.elf'
