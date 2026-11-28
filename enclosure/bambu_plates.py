@@ -5,9 +5,9 @@ Writes out/bambu/<name>.3mf from out/<name>.3mf: P1S 0.4 nozzle, Bambu ASA, smoo
 plate, and the process below. Open one in Bambu Studio and slice.
 
 The process is "0.20mm Standard" with the changes in PROCESS. They aim at the text in the
-lid top, which prints on the bed (text tile 2026-11-22): a narrower and slower first layer
-and more elephant-foot compensation keep the letters open and the small islands inside
-A / D / 4 stuck down; a slower bridge sags less into the engraving.
+lid top, which prints on the bed (text tile 2026-11-22): a slower first layer and more
+elephant-foot compensation keep the letters open and the small islands inside A / D / 4
+stuck down; a slower bridge sags less into the engraving.
 """
 import json
 import subprocess
@@ -21,8 +21,8 @@ DEST = OUT / "bambu"
 MACHINE = PROF / "machine" / "Bambu Lab P1S 0.4 nozzle.json"
 FILAMENT = PROF / "filament" / "Bambu ASA @BBL X1C 0.4 nozzle.json"
 # Smooth PEI ("High Temp Plate" in Bambu Studio) since 2026-11-28: the floor comes out flat and
-# glossy, so the unit's WiFi label sticks to it. ASA has warped on both plates: use glue stick
-# on the smooth plate, the brim below, and a warm, closed chamber.
+# glossy, so the unit's WiFi label sticks to it. No glue: the first box (Sunlu ASA, bed 100 °C,
+# the brim below, closed door) did not lift anywhere. Wash the plate with dish soap first.
 BED_TYPE = "High Temp Plate"
 BASE_PROCESS = "0.20mm Standard @BBL X1C"
 PROCESS = {
@@ -30,7 +30,10 @@ PROCESS = {
     "wall_generator": "arachne",            # variable-width walls in thin spots
     "min_feature_size": "15%",              # arachne: keep the islands inside small letters
     "min_bead_width": "60%",
-    "initial_layer_line_width": "0.42",     # was 0.5: less squish into the letters
+    # Bambu's 0.5. At 0.42 the letters stayed open on the textured plate, but on smooth PEI the
+    # first layer (the lid top) showed gaps between its lines: the P1S lowers the nozzle by
+    # 0.04 mm for the textured plate only, so lines squish less on the smooth one (2026-11-29).
+    "initial_layer_line_width": "0.5",
     "initial_layer_speed": ["30", "30"],    # was 50: small islands stick, corners stay sharp
     "initial_layer_infill_speed": ["60", "60"],     # was 105
     "elefant_foot_compensation": "0.2",     # was 0.15

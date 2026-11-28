@@ -74,8 +74,8 @@ Print files are in [enclosure/print/](../enclosure/print/):
 - `ears_plate.3mf`: two optional mounting ears.
 - STEP files of each part, to edit or to use with another slicer.
 
-Material: **ASA, light colour**, on the **smooth PEI plate** with a thin layer of glue stick
-as a release agent. The smooth underside takes the WiFi label. Do not use carbon-filled
+Material: **ASA, light colour**, on the **smooth PEI plate**, washed with dish soap,
+without glue. The smooth underside takes the WiFi label. Do not use carbon-filled
 filament: it detunes the antenna. Ready Bambu Studio projects for a P1S and the reasons
 behind each setting are in [enclosure/README.md](../enclosure/README.md).
 
