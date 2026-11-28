@@ -234,11 +234,14 @@ def body():
                       min(USB_FACE.min.Z - FIT, Z_SPLIT + JOINT_GAP - 0.1), USB_FACE.max.Z + FIT))
     # microSD slot; the bottom drops into the joint so no sliver is left under it on the lid
     sd_z0 = min(SD_MOUTH_Z[0] - 0.4, Z_SPLIT + LIP_H - 0.1)
-    cuts.append(block(sd.min.X + 0.2, sd.max.X + 0.2, Y1 - WALL - 0.1, Y1 + 1, sd_z0, SD_MOUTH_Z[1] + 0.5))
+    # The card channel between the socket's guides runs X 53.9..63.7 (socket body 52.8..64.2).
+    # The slot reached only X 53.0 on the INSTR2 side, and a card would not go in on the first
+    # print (2026-11-29): it now starts 1 mm further, at the socket body - 0.8.
+    sd_x0, sd_x1 = sd.min.X - 0.8, sd.max.X + 0.2
+    cuts.append(block(sd_x0, sd_x1, Y1 - WALL - 0.1, Y1 + 1, sd_z0, SD_MOUTH_Z[1] + 0.5))
     # ...and the lid's inner skirt is cut away under the slot, so the lid lifts off with a card
     # in the socket. The base's outer rim stays: its top (Z_SPLIT + LIP_H) is below the card.
-    cuts.append(block(sd.min.X + 0.2, sd.max.X + 0.2, Y1 - WALL - 0.1, Y1 - RIM_T,
-                      Z_SPLIT, sd_z0 + 0.01))
+    cuts.append(block(sd_x0, sd_x1, Y1 - WALL - 0.1, Y1 - RIM_T, Z_SPLIT, sd_z0 + 0.01))
     sw4_x = (sw4.min.X + sw4.max.X) / 2
     cuts.append(Pos(sw4_x, Y0 + WALL / 2, SW4_PLUNGER_Z) * Rot(90, 0, 0) * Cylinder(2.0, WALL + 2))  # recessed recovery hole
     # The hole's bottom is 0.04 mm from the lid's lower edge (Z 3.84), which printed as a
