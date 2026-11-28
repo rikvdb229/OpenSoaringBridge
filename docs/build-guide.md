@@ -128,6 +128,9 @@ Only signed releases are accepted. To build the firmware yourself, see the
    and a QR code that phones scan to join. Choose the label size in the print dialog, or
    print on A4 and cut it out. Any other label tool works too: the QR code holds the text
    `WIFI:T:WPA;S:OpenSoaringBridge-XXXX;P:XXXX-XXXX-XXXX;;` with your unit's values.
+   For several units at once, for example a club's, `tools/labels/wifi_label.py` reads each
+   unit over USB (PROG switch on) and prints two labels per unit, one for the box and one for
+   its papers, on A4 HERMA 5076 sheets. Its first lines explain how.
 3. Clean the underside with water and stick the label in the flat area between the ears.
 4. Keep a copy of the password elsewhere, for example in your password manager. With the
    ears mounted the underside faces the bracket and cannot be read.

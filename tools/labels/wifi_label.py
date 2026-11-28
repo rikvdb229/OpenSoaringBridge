@@ -41,6 +41,12 @@ UNITS = OUT / "units.csv"
 # What the firmware logs at every start (app_main.cpp, wifi_ap/ap.cpp)
 PASS_RE = re.compile(r"WiFi: this unit's own password is (\S+)")
 SSID_RE = re.compile(r"AP up: ssid='([^']*)'")
+# ESP-IDF's WiFi driver logs the access point's MAC. The factory network name is made from
+# it (wifi_ap::default_ssid): "OpenSoaringBridge-" + its last two bytes. The label carries
+# that name, not the current one: a name set in the portal is gone after a reset.
+MAC_RE = re.compile(r"softAP \(((?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2})\)")
+SSID_BASE = "OpenSoaringBridge"
+FACTORY_RE = re.compile(rf"{SSID_BASE}-[0-9A-F]{{4}}")
 ESPRESSIF_VID = 0x303A      # the ESP32-S3's own USB serial
 
 # HERMA 5076: A4, 2 columns x 7 rows of 99.1 x 38.1 mm. The margins are the usual ones for
@@ -54,22 +60,31 @@ CUT_X = 62.0                # cut mark for the box copy
 # ---------------------------------------------------------------- reading units
 def read_from_unit(port, timeout=20.0):
     """Restart a unit through its USB console (RTS resets the ESP32-S3) and read its WiFi
-    name and password from the start-up log. None, None if they do not appear."""
+    name and password from the start-up log. None, None if they do not appear; the name
+    is None too if the unit runs a renamed network and its MAC was not in the log."""
     import serial
-    ssid = password = None
+    mac = current = password = None
     with serial.Serial(port, 115200, timeout=0.5) as s:
         s.dtr = False           # IO0 high: a normal start, not the download mode
         s.rts = True            # EN low: reset
         time.sleep(0.2)
         s.rts = False
         end = time.monotonic() + timeout
-        while time.monotonic() < end and not (ssid and password):
+        while time.monotonic() < end and not (password and (mac or current)):
             line = s.readline().decode("utf-8", "replace")
             if m := PASS_RE.search(line):
                 password = m.group(1)
+            if m := MAC_RE.search(line):
+                mac = m.group(1).split(":")
             if m := SSID_RE.search(line):
-                ssid = m.group(1)
-    return ssid, password
+                current = m.group(1)
+    if mac:
+        return f"{SSID_BASE}-{mac[4].upper()}{mac[5].upper()}", password
+    if current and not FACTORY_RE.fullmatch(current):
+        print(f"  {port}: the network is renamed to {current!r} and the log has no MAC; "
+              "add this unit by hand with the factory name from the portal (Settings > Wi-Fi)")
+        return None, password
+    return current, password
 
 
 def load_units():
