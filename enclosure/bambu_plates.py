@@ -46,7 +46,7 @@ PROCESS = {
     "print_sequence": "by layer",
     "enable_support": "0",
 }
-PLATES = ("enclosure_plate", "enclosure_plate_x3", "lid_plate", "ears_plate", "test_corner", "text_test")
+PLATES = ("enclosure_plate", "enclosure_plate_x3", "lid_plate", "ears_plate", "test_corner", "text_test", "test_bar")
 
 
 def flat(kind, name):
