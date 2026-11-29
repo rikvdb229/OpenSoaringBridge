@@ -28,6 +28,12 @@ With real FLARM data flowing (not the dummy stream):
 |---|---|
 | `multidev.py --secs 120` | Cockpit scenario: Bluetooth, two apps on the FLARM port, one per instrument port, two `/ws` pages. Lines, checksums and longest gap per client; RAM low point; a 4th FLARM-port app replaces the oldest |
 | `ble_nmea.py --secs 30 --cycles 3` | Bluetooth: connect time, NMEA lines and checksums, an app's `$GPRMB` taking over the Goto, reconnects. Needs `bleak` |
+
+With a USB-serial adapter as simulated FLARM (FLARM-USB-Updater on a crossover RJ45 cable, pins 5/6 swapped, 12 V and 3.3 V not connected, into the FLARM socket):
+
+| Command | Checks |
+|---|---|
+| `inflight_block.py COM15` and `inflight_block.py COM15 --ble FLARM-OSB-XXXX` | What an app may send to the FLARM on the ground, in flight and after landing, over WiFi and over Bluetooth: settings writes and restarts refused in flight, queries, pilot events and the Goto still pass, no binary session in flight. About 3 minutes each. Passed on v1.1.0, 2026-11-29 |
 | `instr2_baud.py 4800 … 115200` | INSTR2 both ways at each baud through the RS-232 driver: numbered lines PC TCP 8881 → bridge → adapter on COM2 and back. Sets the baud (restart) each time; set INSTR2 back afterwards |
 | `instr2_echo.py 9600` | Does the COM2 adapter hear its own transmission? The Dtech does whenever its RX line is driven (finding 27); use another adapter for full-duplex tests |
 | `curl -X POST "http://192.168.4.1/api/debug/led?duty=N"` | Both LEDs steady at duty N of 1023, to pick the Dim level (`kDutyDim`, now 102 = 10 %) by eye; `duty=-1` returns to normal. RAM only |
