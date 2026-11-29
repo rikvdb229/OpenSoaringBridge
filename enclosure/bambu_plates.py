@@ -34,6 +34,9 @@ PROCESS = {
     # first layer (the lid top) showed gaps between its lines: the P1S lowers the nozzle by
     # 0.04 mm for the textured plate only, so lines squish less on the smooth one (2026-11-29).
     "initial_layer_line_width": "0.5",
+    # At 0.5 the walls closed, but the infill lines (always 0.5) still left gaps on the
+    # three-box print: more flow on the first layer only, for the missing 0.04 mm (2026-11-29).
+    "initial_layer_flow_ratio": "1.1",
     "initial_layer_speed": ["30", "30"],    # was 50: small islands stick, corners stay sharp
     "initial_layer_infill_speed": ["60", "60"],     # was 105
     "elefant_foot_compensation": "0.2",     # was 0.15
