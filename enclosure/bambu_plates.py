@@ -72,12 +72,14 @@ def process_file():
     return f
 
 
-# Sunlu ASA bonds its layers less well than Bambu's at 270 °C (first boxes, 2026-11-28/29).
-# "python bambu_plates.py --sunlu [name ...]" makes <name>_sunlu.3mf: hotter, at the top of
-# Sunlu's 250..280 °C range, and slower, so each layer stays hot longer. Dry the spool too.
-SUNLU = {"nozzle_temperature": ["280"], "nozzle_temperature_initial_layer": ["280"],
-         "filament_max_volumetric_speed": ["10"],        # Bambu ASA: 18
-         "filament_vendor": ["SUNLU"], "filament_settings_id": ["SUNLU ASA hot"]}
+# Sunlu ASA bonded its layers badly: a 2 mm test fin (test_bar.py) snapped flat at 280 °C
+# (2026-11-29). The spool was dried, and Bambu Studio's flow-rate calibration (coarse +5, fine
+# -2, at 270 °C on the smooth plate) gave 0.9775 against Bambu ASA's 0.95. Print it from the
+# running dryer. "python bambu_plates.py --sunlu [name ...]" makes <name>_sunlu.3mf.
+SUNLU = {"nozzle_temperature": ["270"], "nozzle_temperature_initial_layer": ["270"],
+         "filament_flow_ratio": ["0.9775"],
+         "filament_max_volumetric_speed": ["10"],        # Bambu ASA: 18; slower stays hotter
+         "filament_vendor": ["SUNLU"], "filament_settings_id": ["SUNLU ASA"]}
 
 
 def filament_file(sunlu=False):
@@ -88,7 +90,7 @@ def filament_file(sunlu=False):
     p.pop("setting_id", None)
     p.update({"from": "User", "instantiation": "true", "inherits": ""})
     if sunlu:
-        p.update(SUNLU, name="SUNLU ASA hot")
+        p.update(SUNLU, name="SUNLU ASA")
     f = DEST / ("filament_sunlu_asa.json" if sunlu else "filament_bambu_asa.json")
     f.write_text(json.dumps(p, indent=1), encoding="utf-8")
     return f
