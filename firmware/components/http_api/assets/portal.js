@@ -353,16 +353,22 @@ async function api(method, path, body){
   // connection fails before it is sent. Browsers repeat a GET by themselves but
   // never a POST, so a switch flipped back and a button did nothing while the
   // page itself kept updating (owner's iPhone, 2026-11-07 and 2026-11-22).
-  // Repeat once, and only where sending twice is harmless: settings and the RF
-  // test set a state, they do not start an action.
+  // Repeat only where sending twice is harmless: settings and the RF test set
+  // a state, they do not start an action. One repeat was not enough: Safari
+  // keeps up to six connections per host, and after an hour with the page open
+  // every one of them was dead, so each tap used up two and the phone-charging
+  // switch went back three times before the fourth tap worked (2026-12-01).
+  // Each failed attempt removes a dead connection, so repeat up to six times.
   const repeatable = method === 'GET' || path.startsWith('/api/config') || path.startsWith('/api/rf');
   let r;
-  try {
-    r = await fetch(path, opts);
-  } catch (e) {
-    if (!repeatable) throw e;
-    await new Promise(res => setTimeout(res, 400));
-    r = await fetch(path, opts);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      r = await fetch(path, opts);
+      break;
+    } catch (e) {
+      if (!repeatable || attempt >= 6) throw e;
+      await new Promise(res => setTimeout(res, attempt === 0 ? 100 : 300));
+    }
   }
   if (!r.ok){
     let detail = '';
