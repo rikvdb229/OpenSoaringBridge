@@ -4026,8 +4026,12 @@ async function applyFlarm(changed){
         okLabel: 'change the port', danger: true, hold: true})) return false;
   try {
     const res = await api('POST', '/api/flarm/settings', body);
+    // FTD-014 3.1.1: the ID cannot be changed while moving, and a value in an
+    // unassigned hex range returns an error.
+    const why = (k, v) => (k === 'ID' && v.error === 'device error')
+      ? 'not an assigned ICAO address, or the FLARM is moving' : (v.error || 'failed');
     const failed = Object.entries((res && res.fields) || {})
-      .filter(([, v]) => v && v.ok === false).map(([k, v]) => `${k}: ${v.error || 'failed'}`);
+      .filter(([, v]) => v && v.ok === false).map(([k, v]) => `${k}: ${why(k, v)}`);
     if ((res && res.ok === false) || failed.length) {
       say('The FLARM refused ' + (failed.join('; ') || 'the change'), 'err');
       return false;

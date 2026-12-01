@@ -105,6 +105,24 @@ TEST(PflacAck, NotAckOnNoDollar) {
 TEST(PflacAck, NotAckOnTruncated) {
     EXPECT_EQ(parse_pflac_ack("$PFLAC,A").kind, Kind::NotAck);
     EXPECT_EQ(parse_pflac_ack("$PFLAC,A,").kind, Kind::NotAck);
-    // "ERROR" without a KEY field is malformed.
-    EXPECT_EQ(parse_pflac_ack("$PFLAC,A,ERROR*00").kind, Kind::NotAck);
+}
+
+TEST(PflacAck, BareErrorFromClassic) {
+    // Classic FLARM 7.43 answers a refused request like this (bench 2026-12-01).
+    const auto r = parse_pflac_ack("$PFLAC,A,ERROR*41");
+    EXPECT_EQ(r.kind, Kind::Error);
+    EXPECT_EQ(r.key, "");
+    EXPECT_EQ(r.value, "");
+}
+
+TEST(PflacAck, ErrorWithoutAFromSpecExample) {
+    // FTD-014's ADDWP example.
+    const auto r = parse_pflac_ack("$PFLAC,ERROR*00");
+    EXPECT_EQ(r.kind, Kind::Error);
+    EXPECT_EQ(r.key, "");
+}
+
+TEST(PflacAck, OtherTwoFieldLinesAreNotAcks) {
+    EXPECT_EQ(parse_pflac_ack("$PFLAC,A*00").kind, Kind::NotAck);
+    EXPECT_EQ(parse_pflac_ack("$PFLAC,X*00").kind, Kind::NotAck);
 }

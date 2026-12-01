@@ -35,7 +35,11 @@ PflacAck parse_pflac_ack(std::string_view line) {
     if (f0 != "PFLAC") return out;
 
     auto c2 = body.find(',', c1 + 1);
-    if (c2 == std::string_view::npos) return out;
+    if (c2 == std::string_view::npos) {
+        // "$PFLAC,ERROR": FTD-014's ADDWP example, an error without the 'A'.
+        if (body.substr(c1 + 1) == "ERROR") out.kind = PflacAck::Kind::Error;
+        return out;
+    }
     f1 = body.substr(c1 + 1, c2 - c1 - 1);
     if (f1 != "A") return out;
 
@@ -54,9 +58,13 @@ PflacAck parse_pflac_ack(std::string_view line) {
     if (f2 == "ERROR") {
         // $PFLAC,A,ERROR,KEY[,REASON...]
         // Split `rest` at the first comma: KEY, then REASON (may contain commas).
-        if (rest.empty()) return out;  // malformed — no KEY field
-        const auto c4 = rest.find(',');
         out.kind  = PflacAck::Kind::Error;
+        // A Classic FLARM answers a refused request with a bare
+        // "$PFLAC,A,ERROR" (bench 2026-12-01, software 7.43; also FTD-014's
+        // examples). The key stays empty; the caller matches it to the one
+        // request it has outstanding.
+        if (rest.empty()) return out;
+        const auto c4 = rest.find(',');
         if (c4 == std::string_view::npos) {
             out.key   = std::string(rest);
             out.value = {};

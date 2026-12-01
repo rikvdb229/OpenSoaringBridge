@@ -113,7 +113,10 @@ nmea::PflacAck wait_for_ack(Transport& t,
         if (!line) break;
         auto ack = nmea::parse_pflac_ack(*line);
         if (ack.kind == nmea::PflacAck::Kind::NotAck) continue;
-        if (ack.key != want) continue;  // PFLAC ack for a different key — ignore.
+        // A keyless error (Classic FLARM) answers our request; an ack for a
+        // different key is ignored.
+        const bool keyless_error = ack.kind == nmea::PflacAck::Kind::Error && ack.key.empty();
+        if (!keyless_error && ack.key != want) continue;
         return ack;
     }
     return nmea::PflacAck{};  // NotAck / empty — caller treats as timeout.

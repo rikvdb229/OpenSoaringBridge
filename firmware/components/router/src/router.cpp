@@ -305,7 +305,11 @@ bool Router::try_match_pending(std::string_view line) {
 
     const auto ack = nmea::parse_pflac_ack(line);
     if (ack.kind == nmea::PflacAck::Kind::NotAck) return false;
-    if (ack.key != pending_key_) {
+    // An error without a key (what a Classic FLARM sends) answers the one
+    // request outstanding. Matching by key only made every refusal from a
+    // Classic look like a timeout (ID DDDDDD, 2026-12-01).
+    const bool keyless_error = ack.kind == nmea::PflacAck::Kind::Error && ack.key.empty();
+    if (!keyless_error && ack.key != pending_key_) {
         // A $PFLAC,A,* for a different key — probably a late response from
         // a prior timed-out request, or user-triggered on the FLARM. Let
         // it fan out normally.

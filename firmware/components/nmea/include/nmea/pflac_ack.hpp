@@ -10,6 +10,8 @@ namespace nmea {
 //
 //   Success: $PFLAC,A,KEY,VALUE*CS         (value may be empty / multi-field)
 //   Error:   $PFLAC,A,ERROR,KEY,REASON*CS  (REASON may be absent)
+//   Error:   $PFLAC,A,ERROR*CS or $PFLAC,ERROR*CS  (no key: key is empty;
+//            this is what a Classic FLARM sends)
 //
 // The `A` literal and the special `ERROR` key are spec. Everything else is
 // treated as a regular key.
