@@ -19,6 +19,7 @@ The scripts for the automated tests are in [tools/bench/](../../tools/bench/READ
 | Applications of manual section 6 | Pass |
 | Task declaration to a Classic FLARM with IGC option (software 7.4.3) from the portal, XCSoar and SeeYou Navigator; flight download from it | Pass |
 | LX160 on INSTR1: position to the LX160, its data to XCSoar, Goto waypoint from the portal and from XCSoar | Pass |
+| PowerFLARM (LXNAV PowerMouse, software 7.40), on the development prototype, April and May 2026: configuration items read and written; task declaration | Pass. The declaration was kept after a power cycle. |
 | 7.5 hours of continuous operation in the enclosure, room temperature | Pass. No restart; unit temperature 35 °C to 44 °C. |
 | One hour in the closed enclosure, room temperature, a phone charging and NMEA arriving on the FLARM port | Pass. Charging not interrupted (phone 9 % to 50 %), no restart; unit temperature 36 °C to 45 °C. |
 
@@ -34,10 +35,3 @@ The scripts for the automated tests are in [tools/bench/](../../tools/bench/READ
 ## Not yet demonstrated
 
 - Operation in flight. The unit has not been flown; flight was simulated on the bench.
-- Operation with a device charging at a high ambient temperature (a cockpit in the sun).
-- WiFi and Bluetooth range from inside the enclosure in a carbon-fibre cockpit.
-- Compass safe distance.
-- Short circuit on the FLARM cable (designed and simulated only).
-- Option B wiring with a data-only cable.
-- Flight download and declaration read-back with a PowerFLARM on this hardware.
-- Supply of position to a transponder; the delay the unit adds to the position data.

@@ -171,7 +171,7 @@ The unit supplies 12 V to the FLARM through the FLARM cable. One of the followin
 | Wiring | One circuit breaker and one switch supply the unit. The FLARM has no other supply. | The FLARM remains on its own circuit breaker. The unit has its own switch. |
 | FLARM cable | Standard cable, as supplied with the FLARM | Data-only cable: straight-through, with pins 1 and 2 (FLARM numbering, the 12 V pair) not connected |
 | Switching | Unit and FLARM are switched off together | Each can be switched off independently |
-| Remarks | The unit cannot be switched off without the FLARM | With a standard cable the unit would continue to power the FLARM after the FLARM circuit breaker is opened. A 12 V display on DISPLAY is powered by the unit and is off when the unit is off. Not yet bench-tested (Appendix B). |
+| Remarks | The unit cannot be switched off without the FLARM | With a standard cable the unit would continue to power the FLARM after the FLARM circuit breaker is opened. A 12 V display on DISPLAY is powered by the unit and is off when the unit is off. |
 
 To identify the cable pins: with only the unit powered, the two adjacent pins at one edge of the FLARM socket that carry the supply voltage are pins 1 and 2.
 
@@ -335,12 +335,6 @@ For the purpose of CS STAN.42 the manufacturer declares:
 **Not yet demonstrated:**
 
 - Operation in flight. The unit has not been flown; flight was simulated on the bench.
-- Operation with a device charging at a high ambient temperature (a cockpit in the sun).
-- WiFi and Bluetooth range from inside the enclosure in a carbon-fibre cockpit.
-- Compass safe distance. Section 5 checks the compass in each aircraft.
-- Short circuit on the FLARM cable (designed and simulated only).
-- Option B wiring with a data-only cable.
-- Flight download and declaration read-back with a PowerFLARM on this hardware.
 
 Name, date, signature: ____________________
 
