@@ -64,7 +64,7 @@ ears. The outer 1 mm is the rounded edge. Wipe it clean before applying a label.
 - **WiFi label**: the unit's WiFi name and password, and a QR code that joins the network.
   `tools/labels/wifi_label.py` reads the units over USB, one after another, and prints two
   labels per unit on HERMA 5076 sheets (99.1 × 38.1 mm): one for the box, one for its papers.
-  The content stays in the left 60 mm; cut the box copy at the mark.
+  The content stays in the left 56 mm; cut the box copy at the dashed line, to 58 × 38 mm.
 - With the ears mounted, the underside faces the panel bracket and cannot be read in the
   cockpit. Keep a copy of the password elsewhere too.
 

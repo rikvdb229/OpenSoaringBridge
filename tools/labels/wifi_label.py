@@ -17,7 +17,8 @@ with the unit's papers.
    with --outline, held against a label sheet; shift with --offset X,Y (mm, + = right/down).
 
 The label is wider than the box (87 mm, 63 mm between the ears): its text and QR code stay
-in the left 60 mm, and a mark at 62 mm shows where to cut the copy for the box.
+in the left 56 mm, and a dashed line at 58 mm shows where to cut the copy for the box: cut,
+it is 58 x 38 mm and leaves 2.5 mm of the flat 63 x 58 mm area free on each side.
 
 out/ is not in git: it holds the units' passwords, and this repository is public.
 Needs reportlab, and pyserial for "collect": pip install reportlab pyserial
@@ -54,8 +55,8 @@ ESPRESSIF_VID = 0x303A      # the ESP32-S3's own USB serial
 # this size; check them with --outline.
 SHEET = dict(cols=2, rows=7, w=99.1, h=38.1, left=4.65, top=15.15, pitch_x=101.6, pitch_y=38.1)
 COPIES = 2                  # per unit: one for the box, one for its papers
-FIELD_W = 60.0              # mm of the label that holds the text and QR code
-CUT_X = 62.0                # cut mark for the box copy
+FIELD_W = 56.0              # mm of the label that holds the text and QR code
+CUT_X = 58.0                # cut line for the box copy (flat area 63 mm wide)
 
 
 # ---------------------------------------------------------------- reading units
@@ -209,10 +210,18 @@ def sheets(units, path, start=1, outline=False, offset=(0.0, 0.0)):
             c.setLineWidth(0.3)
             c.rect(lx, ly, s["w"] * mm, s["h"] * mm)
         draw_label(c, lx, ly, FIELD_W * mm, s["h"] * mm, ssid, password)
-        # cut mark for the box copy: short ticks at the top and bottom edge
+        # cut line for the box copy: dashed over the full height, with solid ticks at the
+        # edges so it can still be found if the dashes print faint
+        cx = lx + CUT_X * mm
         c.setLineWidth(0.4)
         for y0, y1 in ((ly, ly + 2.5 * mm), (ly + s["h"] * mm - 2.5 * mm, ly + s["h"] * mm)):
-            c.line(lx + CUT_X * mm, y0, lx + CUT_X * mm, y1)
+            c.line(cx, y0, cx, y1)
+        c.saveState()
+        c.setLineWidth(0.3)
+        c.setStrokeGray(0.4)
+        c.setDash(2, 2)
+        c.line(cx, ly + 2.5 * mm, cx, ly + s["h"] * mm - 2.5 * mm)
+        c.restoreState()
     if outline and not labels:      # an empty alignment sheet
         for i in range(per_sheet):
             col, row = i % s["cols"], i // s["cols"]
