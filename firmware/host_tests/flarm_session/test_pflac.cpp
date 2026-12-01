@@ -17,6 +17,32 @@ std::string written_as_string(const FakeTransport& t) {
 
 }  // namespace
 
+TEST(PflacAnswer, IdComesBackWithHexPrefix) {
+    // Classic FLARM 7.43, bench 2026-12-01.
+    EXPECT_TRUE(pflac_answer_matches("3E3E3E", "0x3E3E3E"));
+    EXPECT_TRUE(pflac_answer_matches("FFFFFF", "0xFFFFFF"));
+    EXPECT_TRUE(pflac_answer_matches("3e3e3e", "0x3E3E3E"));
+}
+
+TEST(PflacAnswer, KeptValueIsAMismatch) {
+    EXPECT_FALSE(pflac_answer_matches("3E3E3E", "0xFFFFFF"));
+    EXPECT_FALSE(pflac_answer_matches("1", "0"));
+    EXPECT_FALSE(pflac_answer_matches("Jan Peeters", "Jan Peet"));
+}
+
+TEST(PflacAnswer, NumbersIgnoreLeadingZeros) {
+    EXPECT_TRUE(pflac_answer_matches("2", "02"));
+    EXPECT_TRUE(pflac_answer_matches("0", "0x000000"));
+    EXPECT_TRUE(pflac_answer_matches("0", "0"));
+    EXPECT_TRUE(pflac_answer_matches("25500", "25500"));
+}
+
+TEST(PflacAnswer, TextIgnoresCaseAndOuterBlanks) {
+    EXPECT_TRUE(pflac_answer_matches("ab", "AB "));
+    EXPECT_TRUE(pflac_answer_matches("", ""));
+    EXPECT_FALSE(pflac_answer_matches("", "X"));
+}
+
 TEST(PflacGet, SuccessReturnsValue) {
     FakeTransport t;
     t.push_rx_str("$PFLAC,A,PILOT,Rik*7B\r\n");

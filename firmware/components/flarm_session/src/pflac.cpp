@@ -248,4 +248,27 @@ bool is_command_key(std::string_view key) {
     return false;
 }
 
+namespace {
+
+std::string normalise_answer(std::string_view v) {
+    while (!v.empty() && v.front() == ' ') v.remove_prefix(1);
+    while (!v.empty() && v.back() == ' ')  v.remove_suffix(1);
+    if (v.size() > 2 && v[0] == '0' && (v[1] == 'x' || v[1] == 'X')) v.remove_prefix(2);
+    std::string s(v);
+    for (char& c : s) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    const bool digits = !s.empty() &&
+        std::all_of(s.begin(), s.end(), [](unsigned char c) { return std::isdigit(c) != 0; });
+    if (digits) {
+        const auto nz = s.find_first_not_of('0');
+        s = (nz == std::string::npos) ? "0" : s.substr(nz);
+    }
+    return s;
+}
+
+}  // namespace
+
+bool pflac_answer_matches(std::string_view sent, std::string_view answer) {
+    return normalise_answer(sent) == normalise_answer(answer);
+}
+
 }  // namespace flarm_session

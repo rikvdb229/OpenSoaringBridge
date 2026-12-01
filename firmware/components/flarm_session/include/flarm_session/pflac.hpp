@@ -82,4 +82,11 @@ bool is_writable_key(std::string_view key);
 // value doesn't fire the wipe.
 bool is_command_key(std::string_view key);
 
+// True when the value a FLARM answers to $PFLAC,S,KEY,VALUE is the value that
+// was sent. The FLARM writes some values differently: ID comes back as
+// "0x3E3E3E" for "3E3E3E" (bench 2026-12-01). So both sides are compared
+// after trimming blanks, dropping a "0x" prefix, upper-casing, and dropping
+// leading zeros from an all-digit value.
+bool pflac_answer_matches(std::string_view sent, std::string_view answer);
+
 }  // namespace flarm_session

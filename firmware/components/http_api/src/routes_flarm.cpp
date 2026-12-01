@@ -476,6 +476,17 @@ esp_err_t HttpApi::flarm_settings_post_handler(httpd_req_t* req) {
                 bool all_ok = true;
                 bool first  = true;
 
+                // An answer is only a success when it carries the value sent:
+                // a FLARM could answer and keep its old value. Answers are
+                // matched by key, so this also catches a late answer to an
+                // earlier write of the same key.
+                const auto check_answer = [](router::PflacResult& r, std::string_view sent) {
+                    if (r.status != router::PflacResult::Status::Ok) return;
+                    if (flarm_session::pflac_answer_matches(sent, r.value)) return;
+                    r.status = router::PflacResult::Status::Error;
+                    r.error  = "kept " + (r.value.empty() ? std::string("an empty value") : r.value);
+                };
+
                 // Helper: emit one {"ok":bool[,"error":...]} entry under `name`.
                 const auto emit_result = [&](const char* name, const router::PflacResult& r) {
                     if (!first) out.push_back(',');
@@ -527,8 +538,9 @@ esp_err_t HttpApi::flarm_settings_post_handler(httpd_req_t* req) {
                         }
                         char nbuf[8];
                         std::snprintf(nbuf, sizeof(nbuf), "%u", next);
-                        const auto wr = self->router_.send_and_wait_pflac(
+                        auto wr = self->router_.send_and_wait_pflac(
                             "CFLAGS", nbuf, SETTINGS_TIMEOUT_MS);
+                        check_answer(wr, nbuf);
                         emit_result("competition", wr);
                         continue;
                     }
@@ -564,7 +576,8 @@ esp_err_t HttpApi::flarm_settings_post_handler(httpd_req_t* req) {
                     }
                     // nulls map to empty string — clears the field.
 
-                    const auto r = self->router_.send_and_wait_pflac(item->string, val, SETTINGS_TIMEOUT_MS);
+                    auto r = self->router_.send_and_wait_pflac(item->string, val, SETTINGS_TIMEOUT_MS);
+                    check_answer(r, val);
                     emit_result(item->string, r);
                 }
                 out.append(R"(},"ok":)");
