@@ -58,8 +58,6 @@ The unit transmits only in the 2.4 GHz band (WiFi and Bluetooth). It does not al
 
 ## 2. Technical data
 
-Values marked *(estimate)* are derived from the design or from simulation and have not been measured on a finished unit.
-
 | Item | Value |
 |---|---|
 | Dimensions, in enclosure | 87.2 × 60 × 24.2 mm; optional mounting ears add to the length |
@@ -67,7 +65,7 @@ Values marked *(estimate)* are derived from the design or from simulation and ha
 | Enclosure | 3D-printed ASA, light colour, unvented. Not sealed against water or dust. |
 | Internal batteries | None |
 | Supply voltage | 12 V system, 9 V to 16 V. Not suitable for 24 V or 28 V systems. |
-| Supply current at 12 V | Measured: unit alone 40 mA, also with a device connected by WiFi; with a Classic FLARM powered through the unit 100 mA. With FLARM and a device charging approx. 0.7 A *(estimate)*. Electrical load analysis: use 1.5 A. |
+| Supply current at 12 V | Measured: unit alone 40 mA, also with a device connected by WiFi; with a Classic FLARM powered through the unit 100 mA; with the FLARM and a phone charging 550 mA. Electrical load analysis: use 1.5 A. |
 | Internal protection | 5 A input fuse (not resettable), reverse-polarity diode, surge suppressor, resettable 1.1 A fuse on the FLARM supply, current limit on the USB socket |
 | Protection required in the aircraft | Circuit breaker or fuse of 2 A to 3 A, and a switch (section 4.3) |
 | Supply to the FLARM | Input voltage less 0.6 V to 0.9 V at the FLARM socket, output only. The unit cannot be powered through the FLARM cable. |
@@ -345,8 +343,6 @@ For the purpose of CS STAN.42 the manufacturer declares:
 - Short circuit on the FLARM cable (designed and simulated only).
 - Option B wiring with a data-only cable.
 - Flight download and declaration read-back with a PowerFLARM on this hardware.
-- Supply current with a device charging (estimate in section 2).
-
 Name, date, signature: ____________________
 
 <!-- pagebreak -->
