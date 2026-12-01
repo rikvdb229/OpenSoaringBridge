@@ -24,7 +24,7 @@ The OpenSoaringBridge is not certified equipment. It holds no ETSO authorisation
 | 1 | 23 November 2026 | Initial draft. |
 | 2 | 23 November 2026 | Document shortened and reformatted. ADS-B out through a transponder permitted under CS-SC005b Configuration 3 (section 3.3). Continued-airworthiness section and ICA template removed. |
 | 3 | 28 November 2026 | Firmware v1.1.0: each unit has its own WiFi password; applications cannot change the FLARM in flight; firmware updates must be signed (section 6). |
-| 4 | 1 December 2026 | Mass and supply current measured (section 2). Continued airworthiness: nil. The list of tests moved into the manufacturer's declaration (Appendix B); the AFMS template is now Appendix C. Page layout. |
+| 4 | 1 December 2026 | Mass and supply current measured (section 2). Continued airworthiness: nil. Test results moved to a separate bench test record; Appendix B refers to it and lists what has not been demonstrated. The AFMS template is now Appendix C. Page layout. |
 
 ## Notices
 
@@ -328,11 +328,9 @@ For the purpose of CS STAN.42 the manufacturer declares:
 1. The equipment is designed for a supply of 9 V to 16 V and for use inside the cockpit of a sailplane.
 2. Its electronic components are rated for an ambient temperature of −40 °C to +85 °C. The enclosure is made of ASA. The equipment contains no battery.
 3. The equipment transmits only in the 2.4 GHz band (WiFi and Bluetooth Low Energy), using a pre-certified radio module.
-4. The equipment has not been tested to an aviation environmental or EMC standard. Its suitability rests on the component ratings, on the bench tests listed below, and on the tests of section 5, which the installer performs in each aircraft.
+4. The equipment has not been tested to an aviation environmental or EMC standard. Its suitability rests on the component ratings, on bench tests of the first production units (recorded in the OpenSoaringBridge V1.0 bench test record, published with this manual), and on the tests of section 5, which the installer performs in each aircraft.
 5. The equipment provides advisory information only. It forwards the position data of the connected FLARM unchanged and adds no integrity information. As a data path to a transponder it is suitable only for ADS-B OUT at the lowest quality indicators (CS-SC005b Configuration 3).
 6. (To be completed) Radio and EMC conformity of the complete device for the countries in which it is supplied.
-
-**Bench tests completed, November and December 2026, first production units:** the firmware v1.1.0 functions of section 6 (own password, signed updates, commands refused in flight over WiFi and Bluetooth); a simulated flight with the unit's own Goto; FLARM link in both directions with a Classic FLARM (hardware 3.00, software 7.43); instrument ports from 4800 to 115200 baud; 25 simulated aircraft into a low-speed port (section 4.5); USB socket with a portable device and with a short circuit for 10 seconds; firmware update by WiFi and from microSD, including reversion to the previous firmware; the applications of section 6; task declaration to a Classic FLARM with IGC option (software 7.4.3) from the portal, XCSoar and SeeYou Navigator, and flight download from it; LX160 on INSTR1 (position to the LX160, its data to XCSoar, Goto waypoint from the portal and from XCSoar); 7.5 hours of continuous operation in the enclosure at room temperature without restart, unit temperature 35 °C to 44 °C; one hour in the closed enclosure at room temperature with a phone charging (9 % to 50 % in the hour) and NMEA arriving on the FLARM port, charging not interrupted, no restart, unit temperature 36 °C to 45 °C.
 
 **Not yet demonstrated:**
 
@@ -343,6 +341,7 @@ For the purpose of CS STAN.42 the manufacturer declares:
 - Short circuit on the FLARM cable (designed and simulated only).
 - Option B wiring with a data-only cable.
 - Flight download and declaration read-back with a PowerFLARM on this hardware.
+
 Name, date, signature: ____________________
 
 <!-- pagebreak -->
