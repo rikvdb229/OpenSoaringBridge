@@ -1,6 +1,6 @@
 {
   "name": "OpenSoaringBridge",
-  "version": "v1.1.0",
+  "version": "v1.1.1",
   "new_install_prompt_erase": true,
   "funding_url": "https://buymeacoffee.com/rikvdb",
   "builds": [
