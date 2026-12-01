@@ -6,7 +6,8 @@ with the unit's papers.
 1. Read the units. Switch a unit to PROG and connect it to this PC by USB; the script finds
    it, restarts it and reads its start-up log. Connect the next unit, and so on; several at
    once through a hub work too. Ctrl+C ends. Every unit goes into out/units.csv.
-       python wifi_label.py collect
+       python wifi_label.py collect [COM17 ...]
+   Name the ports if another ESP32 is connected that is not a unit to label.
    A unit without USB at hand (values from the portal's Settings > Wi-Fi page):
        python wifi_label.py add OpenSoaringBridge-8D3A K7RX-9QMH-4TPA
 2. Make the sheets: out/labels.pdf, every unit in units.csv, or only those named.
@@ -114,13 +115,17 @@ def save_unit(ssid, password):
     print(f"  {ssid}  {password}  saved ({len(units)} units in units.csv)")
 
 
-def collect():
+def collect(only=()):
+    """Read every Espressif port as it appears, or only the ports named (another ESP32 on
+    the bench, a devkit say, is otherwise restarted and read too)."""
     from serial.tools import list_ports
+    only = {p.upper() for p in only}
     print("Connect units by USB, PROG switch on. Ctrl+C ends.")
     done = set()
     try:
         while True:
-            ports = {p.device for p in list_ports.comports() if p.vid == ESPRESSIF_VID}
+            ports = {p.device for p in list_ports.comports()
+                     if p.vid == ESPRESSIF_VID and (not only or p.device.upper() in only)}
             done &= ports       # a port that went away is free for the next unit
             for port in sorted(ports - done):
                 print(f"{port}: reading...")
@@ -224,7 +229,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("collect", help="read units connected by USB into out/units.csv")
+    a_col = sub.add_parser("collect", help="read units connected by USB into out/units.csv")
+    a_col.add_argument("port", nargs="*", help="only these ports, e.g. COM17 (default: all)")
     a_add = sub.add_parser("add", help="add a unit by hand")
     a_add.add_argument("ssid")
     a_add.add_argument("password")
@@ -236,7 +242,7 @@ def main():
     a = ap.parse_args()
 
     if a.cmd == "collect":
-        collect()
+        collect(a.port)
     elif a.cmd == "add":
         save_unit(a.ssid, a.password)
     else:
