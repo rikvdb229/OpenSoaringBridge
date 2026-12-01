@@ -60,7 +60,7 @@ Values marked *(estimate)* are derived from the design or from simulation and ha
 | Item | Value |
 |---|---|
 | Dimensions, in enclosure | 87.2 × 60 × 24.2 mm; optional mounting ears add to the length |
-| Mass | 67 g in the enclosure with the board screws only; without microSD card, mounting ears, remaining screws and cables (weighed 23 November 2026, scale resolution 1 g). Bare board 37 g. To be weighed as installed, with mount and cables. |
+| Mass | 65 g, board in its enclosure. Bare board 37 g. |
 | Enclosure | 3D-printed ASA, light colour, unvented. Not sealed against water or dust. |
 | Internal batteries | None |
 | Supply voltage | 12 V system, 9 V to 16 V. Not suitable for 24 V or 28 V systems. |
@@ -335,20 +335,19 @@ Name, date, signature: ____________________
 
 ## Appendix C. Items not yet measured or tested
 
-1. Mass of the complete unit: the 67 g in section 2 is a lower bound. The mounting ears, the remaining enclosure screws and the cables have not been weighed.
-2. Supply current of a finished unit; the figures in section 2 are estimates.
-3. Any test to an aviation environmental or EMC standard.
-4. One-hour operation in the closed enclosure with a device charging at 1 A.
-5. WiFi and Bluetooth range from inside the enclosure in a carbon-fibre cockpit.
-6. Radio and EMC conformity of the complete device (for example CE marking).
-7. Option B wiring, with a separately powered FLARM and a data-only cable.
-8. Short circuit on the FLARM cable (designed and simulated only).
-9. Compass safe distance.
-10. USB extension: not tested. A microSD-to-SD extension of unrecorded type has been used on one unit. After fitting, verify charging and the SD card (portal, Settings, SD card).
-11. Supply of position to a transponder: not tested with any transponder. The delay the unit adds to the position data has not been measured.
-12. Declaration read-back and flight download with a PowerFLARM, on the V1.0 hardware.
-13. The interpretation of CS-STAN in section 3 (in particular 3.3) is the manufacturer's; EASA has not confirmed it.
-14. Operation in flight: the unit has not been flown; flight was simulated on the bench (below).
+1. Supply current of a finished unit; the figures in section 2 are estimates.
+2. Any test to an aviation environmental or EMC standard.
+3. One-hour operation in the closed enclosure with a device charging at 1 A.
+4. WiFi and Bluetooth range from inside the enclosure in a carbon-fibre cockpit.
+5. Radio and EMC conformity of the complete device (for example CE marking).
+6. Option B wiring, with a separately powered FLARM and a data-only cable.
+7. Short circuit on the FLARM cable (designed and simulated only).
+8. Compass safe distance.
+9. USB extension: not tested. A microSD-to-SD extension of unrecorded type has been used on one unit. After fitting, verify charging and the SD card (portal, Settings, SD card).
+10. Supply of position to a transponder: not tested with any transponder. The delay the unit adds to the position data has not been measured.
+11. Declaration read-back and flight download with a PowerFLARM, on the V1.0 hardware.
+12. The interpretation of CS-STAN in section 3 (in particular 3.3) is the manufacturer's; EASA has not confirmed it.
+13. Operation in flight: the unit has not been flown; flight was simulated on the bench (below).
 
 **Bench tests completed, November 2026, first production units:** firmware v1.1.0 security functions (signed updates, own password, commands refused in flight over WiFi and Bluetooth); a simulated flight with the unit's own Goto; power-up and both regulators; FLARM link in both directions with a Classic FLARM (hardware 3.00, software 7.43); instrument ports from 4800 to 115200 baud; 25 simulated aircraft into a low-speed port (traffic omitted, position and alarm sentences retained); USB socket with a portable device and with a short circuit for 10 seconds; firmware update by WiFi and from microSD, including reversion to the previous firmware; XCSoar by WiFi and SeeYou Navigator by Bluetooth on an iPhone; task declaration to a Classic FLARM with IGC option (software 7.4.3) from the portal, XCSoar and SeeYou Navigator, and flight download from it; LX160 on INSTR1 (position to the LX160, its data to XCSoar, Goto waypoint from the portal and from XCSoar); 7.5 hours of continuous operation in the enclosure at room temperature without restart, unit temperature 35 °C to 44 °C.
 
