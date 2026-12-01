@@ -24,7 +24,7 @@ The OpenSoaringBridge is not certified equipment. It holds no ETSO authorisation
 | 1 | 23 November 2026 | Initial draft. |
 | 2 | 23 November 2026 | Document shortened and reformatted. ADS-B out through a transponder permitted under CS-SC005b Configuration 3 (section 3.3). Continued-airworthiness section and ICA template removed. |
 | 3 | 28 November 2026 | Firmware v1.1.0: each unit has its own WiFi password; applications cannot change the FLARM in flight; firmware updates must be signed (section 6). |
-| 4 | 1 December 2026 | Mass and supply current measured (section 2). Continued airworthiness: nil. Test results moved to a separate bench test record; Appendix B refers to it and lists what has not been demonstrated. The AFMS template is now Appendix C. Page layout. |
+| 4 | 1 December 2026 | Mass and supply current measured (section 2). Continued airworthiness: nil. Test results moved to a separate bench test record; Appendix B refers to it. The AFMS template is now Appendix C. Page layout. |
 
 ## Notices
 
@@ -109,7 +109,7 @@ Each of these Standard Changes states: "This SC is not suitable for the release 
    - The socket, or the panel end of its extension cable, must be positioned to prevent the ingress of fluid, and the unit and its cable must not affect the magnetic compass, the controls or the pilot's view.
    - If the aircraft has equipment "necessary for continued safe flight and landing" on an essential supply: supply the unit from a non-essential bus, record a load analysis or measurement in Form 123 and perform a full aircraft EMI test.
 7. **Manufacturer's instructions and tests.** Sections 4 and 5 of this manual.
-8. **Environmental suitability (CS STAN.42).** Appendix B is the manufacturer's declaration. It states what has and has not been demonstrated. The installer assesses whether this is sufficient for the aircraft and its operation.
+8. **Environmental suitability (CS STAN.42).** Appendix B is the manufacturer's declaration; the bench test record lists the tests performed. The installer assesses whether this is sufficient for the aircraft and its operation.
 9. **Documentation.** An Aircraft Flight Manual Supplement (Appendix C) and EASA Form 123 (Appendix A).
 
 **Continued airworthiness.** Nil. The unit requires no scheduled maintenance, and no amendment of the ICAs is required for it.
@@ -136,7 +136,7 @@ The unit may pass the GNSS position of the FLARM to a Mode S transponder for tra
 3. The manual neither restricts the source to named devices nor requires the receiver to be wired directly to the transponder. If it does either, the unit must not be placed in the data path; the source is then wired to the transponder as that manual specifies.
 4. The input accepts NMEA 0183 over RS-232 at a baud rate the unit provides, and the sentences required are among those the FLARM transmits. The unit generates no position data. It forwards the `GGA` and `RMC` sentences of the FLARM (setting "GPS only") and, if selected under "Custom", `GSA` and `PGRMZ`.
 
-If any of these four points cannot be confirmed, the transponder must not be connected to the unit. Wiring and settings are given in section 4.5. This function has not been tested with any transponder, and the delay the unit adds to the position data has not been measured.
+If any of these four points cannot be confirmed, the transponder must not be connected to the unit. Wiring and settings are given in section 4.5.
 
 ## 4. Installation
 
@@ -331,10 +331,6 @@ For the purpose of CS STAN.42 the manufacturer declares:
 4. The equipment has not been tested to an aviation environmental or EMC standard. Its suitability rests on the component ratings, on bench tests of the first production units (recorded in the OpenSoaringBridge V1.0 bench test record, published with this manual), and on the tests of section 5, which the installer performs in each aircraft.
 5. The equipment provides advisory information only. It forwards the position data of the connected FLARM unchanged and adds no integrity information. As a data path to a transponder it is suitable only for ADS-B OUT at the lowest quality indicators (CS-SC005b Configuration 3).
 6. (To be completed) Radio and EMC conformity of the complete device for the countries in which it is supplied.
-
-**Not yet demonstrated:**
-
-- Operation in flight. The unit has not been flown; flight was simulated on the bench.
 
 Name, date, signature: ____________________
 

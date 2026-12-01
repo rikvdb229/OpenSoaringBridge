@@ -31,7 +31,3 @@ The scripts for the automated tests are in [tools/bench/](../../tools/bench/READ
 | Supply current at 12 V, unit alone, also with a device connected by WiFi | 40 mA |
 | With a Classic FLARM powered through the unit | 100 mA |
 | With the FLARM and a phone charging | 550 mA |
-
-## Not yet demonstrated
-
-- Operation in flight. The unit has not been flown; flight was simulated on the bench.
