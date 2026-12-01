@@ -234,7 +234,10 @@ void Router::flarm_rx_task(void* arg) {
                 }
                 if (self->try_match_pending(*line)) {
                     // Consumed by a pending send_and_wait_pflac caller; do
-                    // not fan out — the ack is private to the requester.
+                    // not fan out — the ack is private to the requester. The
+                    // monitor still shows it: the request is shown going out,
+                    // and the answer is what tells a refusal from a timeout.
+                    self->emit_monitor(0, /*tx=*/false, *line);
                     continue;
                 }
                 if (self->line_observer_) self->line_observer_(*line);
