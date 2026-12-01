@@ -5,13 +5,15 @@
 | | |
 |---|---|
 | Document number | OSB-MAN-001 |
-| Issue | 3 |
-| Date | 28 November 2026 |
+| Issue | 4 |
+| Date | 1 December 2026 |
 | Status | Draft for manufacturer review |
 | Applicability | Hardware `OSB V1.0`; firmware `open_soaring_bridge`, version `v1.1.0` or later |
 | Regulatory reference | EASA CS-STAN Issue 4 (ED Decision 2022/009/R of 27 April 2022) |
 
 The OpenSoaringBridge is not certified equipment. It holds no ETSO authorisation and has not been tested to an aviation environmental or EMC standard. All information it provides is for situational awareness only.
+
+*FLARM is a registered trademark of FLARM Technology Ltd. Other product names describe compatibility only.*
 
 <!-- pagebreak -->
 
@@ -22,6 +24,7 @@ The OpenSoaringBridge is not certified equipment. It holds no ETSO authorisation
 | 1 | 23 November 2026 | Initial draft. |
 | 2 | 23 November 2026 | Document shortened and reformatted. ADS-B out through a transponder permitted under CS-SC005b Configuration 3 (section 3.3). Continued-airworthiness section and ICA template removed. |
 | 3 | 28 November 2026 | Firmware v1.1.0: each unit has its own WiFi password; applications cannot change the FLARM in flight; firmware updates must be signed (section 6). |
+| 4 | 1 December 2026 | Mass and supply current measured (section 2). Continued airworthiness: nil. The list of tests moved into the manufacturer's declaration (Appendix B); the AFMS template is now Appendix C. Page layout. |
 
 ## Notices
 
@@ -55,7 +58,7 @@ The unit transmits only in the 2.4 GHz band (WiFi and Bluetooth). It does not al
 
 ## 2. Technical data
 
-Values marked *(estimate)* are derived from the design or from simulation and have not been measured on a finished unit (Appendix C).
+Values marked *(estimate)* are derived from the design or from simulation and have not been measured on a finished unit.
 
 | Item | Value |
 |---|---|
@@ -64,7 +67,7 @@ Values marked *(estimate)* are derived from the design or from simulation and ha
 | Enclosure | 3D-printed ASA, light colour, unvented. Not sealed against water or dust. |
 | Internal batteries | None |
 | Supply voltage | 12 V system, 9 V to 16 V. Not suitable for 24 V or 28 V systems. |
-| Supply current at 12 V | Unit alone approx. 0.1 A; with a Classic FLARM approx. 0.2 A; with FLARM and a device charging approx. 0.7 A *(estimates)*. Electrical load analysis: use 1.5 A. |
+| Supply current at 12 V | Measured: unit alone 40 mA, also with a device connected by WiFi; with a Classic FLARM powered through the unit 95 mA. With FLARM and a device charging approx. 0.7 A *(estimate)*. Electrical load analysis: use 1.5 A. |
 | Internal protection | 5 A input fuse (not resettable), reverse-polarity diode, surge suppressor, resettable 1.1 A fuse on the FLARM supply, current limit on the USB socket |
 | Protection required in the aircraft | Circuit breaker or fuse of 2 A to 3 A, and a switch (section 4.3) |
 | Supply to the FLARM | Input voltage less 0.6 V to 0.9 V at the FLARM socket, output only. The unit cannot be powered through the FLARM cable. |
@@ -109,9 +112,9 @@ Each of these Standard Changes states: "This SC is not suitable for the release 
    - If the aircraft has equipment "necessary for continued safe flight and landing" on an essential supply: supply the unit from a non-essential bus, record a load analysis or measurement in Form 123 and perform a full aircraft EMI test.
 7. **Manufacturer's instructions and tests.** Sections 4 and 5 of this manual.
 8. **Environmental suitability (CS STAN.42).** Appendix B is the manufacturer's declaration. It states what has and has not been demonstrated. The installer assesses whether this is sufficient for the aircraft and its operation.
-9. **Documentation.** An Aircraft Flight Manual Supplement (Appendix D) and EASA Form 123 (Appendix A).
+9. **Documentation.** An Aircraft Flight Manual Supplement (Appendix C) and EASA Form 123 (Appendix A).
 
-**Continued airworthiness.** CS-SC402c requires the ICAs to be amended "as required". The unit requires no scheduled maintenance; no ICA supplement is needed for it. Where a mounting system under CS-SC105b is used, that Standard Change requires periodic inspection of the mounting system.
+**Continued airworthiness.** Nil. The unit requires no scheduled maintenance, and no amendment of the ICAs is required for it.
 
 ### 3.3 ADS-B OUT: supply of position to a transponder (CS-SC005b, Configuration 3)
 
@@ -135,7 +138,7 @@ The unit may pass the GNSS position of the FLARM to a Mode S transponder for tra
 3. The manual neither restricts the source to named devices nor requires the receiver to be wired directly to the transponder. If it does either, the unit must not be placed in the data path; the source is then wired to the transponder as that manual specifies.
 4. The input accepts NMEA 0183 over RS-232 at a baud rate the unit provides, and the sentences required are among those the FLARM transmits. The unit generates no position data. It forwards the `GGA` and `RMC` sentences of the FLARM (setting "GPS only") and, if selected under "Custom", `GSA` and `PGRMZ`.
 
-If any of these four points cannot be confirmed, the transponder must not be connected to the unit. Wiring and settings are given in section 4.5. This function has not been tested with any transponder (Appendix C).
+If any of these four points cannot be confirmed, the transponder must not be connected to the unit. Wiring and settings are given in section 4.5. This function has not been tested with any transponder, and the delay the unit adds to the position data has not been measured.
 
 ## 4. Installation
 
@@ -147,6 +150,7 @@ If any of these four points cannot be confirmed, the transponder must not be con
 - Clear of the controls, the canopy jettison mechanism and the emergency exit. No cable may be routed where it can foul a control, a hand or a parachute.
 - The unit is designed to be mounted out of the way, for example behind the instrument panel, with two extension cables brought to a position the pilot can reach: a USB-A extension for the charging socket, and a microSD-to-SD extension for the card. The conditions for the USB socket (section 3.2, item 6) then apply to the panel end of the USB extension: accessible, so that the charging cable can be disconnected in flight, and not facing upward.
 - Where the unit itself is mounted within reach, the same applies to its own USB socket, and the extensions are not needed.
+- A USB extension has not been tested; a microSD-to-SD extension has been used on one unit. After fitting an extension, verify charging and the SD card (portal, Settings, SD card).
 - Not behind the occupants' heads unless secured to the same standard as any other mass in that location.
 
 ### 4.2 Mounting
@@ -169,7 +173,7 @@ The unit supplies 12 V to the FLARM through the FLARM cable. One of the followin
 | Wiring | One circuit breaker and one switch supply the unit. The FLARM has no other supply. | The FLARM remains on its own circuit breaker. The unit has its own switch. |
 | FLARM cable | Standard cable, as supplied with the FLARM | Data-only cable: straight-through, with pins 1 and 2 (FLARM numbering, the 12 V pair) not connected |
 | Switching | Unit and FLARM are switched off together | Each can be switched off independently |
-| Remarks | The unit cannot be switched off without the FLARM | With a standard cable the unit would continue to power the FLARM after the FLARM circuit breaker is opened. A 12 V display on DISPLAY is powered by the unit and is off when the unit is off. Not yet bench-tested (Appendix C). |
+| Remarks | The unit cannot be switched off without the FLARM | With a standard cable the unit would continue to power the FLARM after the FLARM circuit breaker is opened. A 12 V display on DISPLAY is powered by the unit and is off when the unit is off. Not yet bench-tested (Appendix B). |
 
 To identify the cable pins: with only the unit powered, the two adjacent pins at one edge of the FLARM socket that carry the supply voltage are pins 1 and 2.
 
@@ -311,11 +315,11 @@ The instructions of the form (AMC M.A.801 or AMC1 ML.A.801) take precedence. The
 | ADS-B OUT (if applicable) | The installation configuration: Configuration 3; GNSS source: the FLARM (type) through the OpenSoaringBridge; transponder type and the section of its manual followed; SIL, SDA and NACp as set; ground test result |
 | Tests | Results of section 5 |
 | Documents | AFMS number; this manual and its issue; the signed manufacturer's declaration |
-| Continued airworthiness | No scheduled maintenance for the unit. For a CS-SC105b mounting system: its periodic inspection. |
+| Continued airworthiness | Nil |
 
 ## Appendix B. Manufacturer's declaration (draft)
 
-*This declaration is a draft. It becomes valid when the manufacturer has completed items 6 and 7 and has signed and dated it. The installer should obtain the signed version.*
+*This declaration is a draft. It becomes valid when the manufacturer has completed item 6 and has signed and dated it. The installer should obtain the signed version.*
 
 **Equipment:** OpenSoaringBridge V1.0, hardware `OSB V1.0`, firmware `open_soaring_bridge` build (version).
 
@@ -326,36 +330,28 @@ For the purpose of CS STAN.42 the manufacturer declares:
 1. The equipment is designed for a supply of 9 V to 16 V and for use inside the cockpit of a sailplane.
 2. Its electronic components are rated for an ambient temperature of −40 °C to +85 °C. The enclosure is made of ASA. The equipment contains no battery.
 3. The equipment transmits only in the 2.4 GHz band (WiFi and Bluetooth Low Energy), using a pre-certified radio module.
-4. The equipment has not been tested to an aviation environmental or EMC standard. Its suitability rests on the component ratings, on the bench tests listed in Appendix C, and on the tests of section 5, which the installer performs in each aircraft.
+4. The equipment has not been tested to an aviation environmental or EMC standard. Its suitability rests on the component ratings, on the bench tests listed below, and on the tests of section 5, which the installer performs in each aircraft.
 5. The equipment provides advisory information only. It forwards the position data of the connected FLARM unchanged and adds no integrity information. As a data path to a transponder it is suitable only for ADS-B OUT at the lowest quality indicators (CS-SC005b Configuration 3).
-6. (To be completed) Results of the closed-enclosure temperature test and of the radio test in the enclosure.
-7. (To be completed) Radio and EMC conformity of the complete device for the countries in which it is supplied.
+6. (To be completed) Radio and EMC conformity of the complete device for the countries in which it is supplied.
+
+**Bench tests completed, November 2026, first production units:** the firmware v1.1.0 functions of section 6 (own password, signed updates, commands refused in flight over WiFi and Bluetooth); a simulated flight with the unit's own Goto; FLARM link in both directions with a Classic FLARM (hardware 3.00, software 7.43); instrument ports from 4800 to 115200 baud; 25 simulated aircraft into a low-speed port (section 4.5); USB socket with a portable device and with a short circuit for 10 seconds; firmware update by WiFi and from microSD, including reversion to the previous firmware; the applications of section 6; task declaration to a Classic FLARM with IGC option (software 7.4.3) from the portal, XCSoar and SeeYou Navigator, and flight download from it; LX160 on INSTR1 (position to the LX160, its data to XCSoar, Goto waypoint from the portal and from XCSoar); 7.5 hours of continuous operation in the enclosure at room temperature without restart, unit temperature 35 °C to 44 °C.
+
+**Not yet demonstrated:**
+
+- Operation in flight. The unit has not been flown; flight was simulated on the bench.
+- One hour in the closed enclosure with a device charging at 1 A.
+- WiFi and Bluetooth range from inside the enclosure in a carbon-fibre cockpit.
+- Compass safe distance. Section 5 checks the compass in each aircraft.
+- Short circuit on the FLARM cable (designed and simulated only).
+- Option B wiring with a data-only cable.
+- Flight download and declaration read-back with a PowerFLARM on this hardware.
+- Supply current with a device charging (estimate in section 2).
 
 Name, date, signature: ____________________
 
-## Appendix C. Items not yet measured or tested
-
-1. Supply current of a finished unit; the figures in section 2 are estimates.
-2. Any test to an aviation environmental or EMC standard.
-3. One-hour operation in the closed enclosure with a device charging at 1 A.
-4. WiFi and Bluetooth range from inside the enclosure in a carbon-fibre cockpit.
-5. Radio and EMC conformity of the complete device (for example CE marking).
-6. Option B wiring, with a separately powered FLARM and a data-only cable.
-7. Short circuit on the FLARM cable (designed and simulated only).
-8. Compass safe distance.
-9. USB extension: not tested. A microSD-to-SD extension of unrecorded type has been used on one unit. After fitting, verify charging and the SD card (portal, Settings, SD card).
-10. Supply of position to a transponder: not tested with any transponder. The delay the unit adds to the position data has not been measured.
-11. Declaration read-back and flight download with a PowerFLARM, on the V1.0 hardware.
-12. The interpretation of CS-STAN in section 3 (in particular 3.3) is the manufacturer's; EASA has not confirmed it.
-13. Operation in flight: the unit has not been flown; flight was simulated on the bench (below).
-
-**Bench tests completed, November 2026, first production units:** firmware v1.1.0 security functions (signed updates, own password, commands refused in flight over WiFi and Bluetooth); a simulated flight with the unit's own Goto; power-up and both regulators; FLARM link in both directions with a Classic FLARM (hardware 3.00, software 7.43); instrument ports from 4800 to 115200 baud; 25 simulated aircraft into a low-speed port (traffic omitted, position and alarm sentences retained); USB socket with a portable device and with a short circuit for 10 seconds; firmware update by WiFi and from microSD, including reversion to the previous firmware; XCSoar by WiFi and SeeYou Navigator by Bluetooth on an iPhone; task declaration to a Classic FLARM with IGC option (software 7.4.3) from the portal, XCSoar and SeeYou Navigator, and flight download from it; LX160 on INSTR1 (position to the LX160, its data to XCSoar, Goto waypoint from the portal and from XCSoar); 7.5 hours of continuous operation in the enclosure at room temperature without restart, unit temperature 35 °C to 44 °C.
-
-*FLARM is a registered trademark of FLARM Technology Ltd. Other product names describe compatibility only.*
-
 <!-- pagebreak -->
 
-## Appendix D. Aircraft Flight Manual Supplement (template)
+## Appendix C. Aircraft Flight Manual Supplement (template)
 
 Template in accordance with GM1 STAN.60. Bracketed items are adapted or deleted by the installer.
 

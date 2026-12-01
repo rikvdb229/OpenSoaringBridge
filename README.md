@@ -6,7 +6,7 @@ A small box that connects an installed FLARM to the rest of the cockpit: phone a
 
 Power it from the 12 V glider supply → connect the FLARM with a standard RJ45 cable → join the bridge's WiFi network with a phone. The FLARM display keeps its own direct connection through the DISPLAY socket.
 
-> **Status:** V1.0 is **built**. Five boards were assembled in November 2026; the first passed bring-up and bench tests with a Classic FLARM, an LX160, XCSoar and SeeYou Navigator. It has not flown yet. [Appendix C of the manual](docs/manual/OpenSoaringBridge-V1.0-manual.md) lists what has not been measured or tested.
+> **Status:** V1.0 is **built**. Five boards were assembled in November 2026; the first passed bring-up and bench tests with a Classic FLARM, an LX160, XCSoar and SeeYou Navigator. It has not flown yet. [Appendix B of the manual](docs/manual/OpenSoaringBridge-V1.0-manual.md) lists what has and has not been tested.
 
 > **Not certified equipment.** The bridge has no aviation approval and no environmental qualification. Everything it passes on is for situational awareness only; the collision warning in the glider is the FLARM and its own display. Installation in an EASA aircraft is the responsibility of the installer and the certifying staff. Read the [manual](docs/manual/OpenSoaringBridge-V1.0-manual.pdf) first.
 

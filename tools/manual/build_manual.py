@@ -1,4 +1,4 @@
-"""Build the manual PDF from its Markdown source.
+﻿"""Build the manual PDF from its Markdown source.
 
     python tools/manual/build_manual.py [source.md]
 
@@ -41,7 +41,7 @@ CSS = """
 }
 @page :first { @top-left { content: none; border: 0; } @top-right { content: none; border: 0; }
                @bottom-left { content: none; border: 0; } @bottom-right { content: none; border: 0; } }
-body { font-family: Arial, Helvetica, sans-serif; font-size: 9.6pt; line-height: 1.34; color: #000; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 9.4pt; line-height: 1.3; color: #000; }
 h1, h2, h3 { color: #000; break-after: avoid; }
 h2 { font-size: 12.5pt; margin: 13pt 0 5pt; padding-bottom: 2pt; border-bottom: 0.8pt solid #000; }
 h3 { font-size: 10.5pt; margin: 9pt 0 3pt; }
@@ -50,6 +50,9 @@ ul, ol { margin: 3pt 0 5pt; padding-left: 17pt; }
 li { margin: 1.6pt 0; }
 table { border-collapse: collapse; width: 100%%; margin: 5pt 0 7pt; font-size: 9pt; break-inside: auto; }
 tr { break-inside: avoid; }
+table.keep { break-inside: avoid; }
+li { break-inside: avoid; }
+p:has(+ table), p:has(+ ul), p:has(+ ol) { break-after: avoid; }
 th, td { border: 0.5pt solid #666; padding: 2.4pt 5pt; vertical-align: top; text-align: left; }
 th { background: #e6e6e6; font-weight: bold; }
 td:empty::after { content: "\\00a0"; }
@@ -63,7 +66,7 @@ blockquote.warning { border-width: 1.6pt; }
 blockquote p { margin: 2.5pt 0; }
 code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
 hr { border: 0; border-top: 0.5pt solid #888; margin: 10pt 0; }
-img { max-width: 74%%; display: block; margin: 6pt auto; }
+img { max-width: 64%%; display: block; margin: 6pt auto; }
 a { color: #000; text-decoration: none; }
 div.pb { break-before: page; height: 0; }
 table.toc { margin: 2pt 0 8pt; font-size: 9.6pt; }
@@ -155,12 +158,14 @@ def convert(md):
             while i < len(lines) and lines[i].strip().startswith("|"):
                 rows.append(cells(lines[i]))
                 i += 1
+            # A short table is kept on one page; a long one may break between rows.
+            keep = len(rows) <= 8
             if any(h for h in head):
-                t = ["<table>"]
+                t = ['<table class="keep">' if keep else "<table>"]
             elif rows and rows[0][0].startswith("!["):
                 t = ['<table class="shot">']
             else:
-                t = ['<table class="form">']
+                t = ['<table class="form keep">' if keep else '<table class="form">']
             if any(h for h in head):
                 t.append("<thead><tr>%s</tr></thead>" % "".join("<th>%s</th>" % inline(h) for h in head))
             t.append("<tbody>")
