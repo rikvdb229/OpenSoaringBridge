@@ -81,8 +81,16 @@ SUNLU = {"nozzle_temperature": ["270"], "nozzle_temperature_initial_layer": ["27
          "filament_max_volumetric_speed": ["10"],        # Bambu ASA: 18; slower stays hotter
          "filament_vendor": ["SUNLU"], "filament_settings_id": ["SUNLU ASA"]}
 
+# Dried and calibrated, the fin still snapped flat (2026-12-01). "--warm" keeps the chamber
+# and the layers hotter: the rear exhaust fan off (Bambu ASA runs it at 70 % all print), the
+# part fan at 0..15 % instead of 10..35 % (bridges keep their 80 %), and 280 °C. Shut the door
+# and the top, and let the bed sit at 100 °C for 15 minutes before starting.
+WARM = {"activate_air_filtration": ["0"], "during_print_exhaust_fan_speed": ["0"],
+        "fan_min_speed": ["0"], "fan_max_speed": ["15"],
+        "nozzle_temperature": ["280"], "nozzle_temperature_initial_layer": ["280"]}
 
-def filament_file(sunlu=False):
+
+def filament_file(sunlu=False, warm=False):
     """The filament preset with its parents merged in. Loaded unmerged (until 2026-11-28) it
     lost everything its parents set: the bed heated to 45 °C, not 100, and the part fan ran
     up to 100 %, not 35."""
@@ -91,7 +99,9 @@ def filament_file(sunlu=False):
     p.update({"from": "User", "instantiation": "true", "inherits": ""})
     if sunlu:
         p.update(SUNLU, name="SUNLU ASA")
-    f = DEST / ("filament_sunlu_asa.json" if sunlu else "filament_bambu_asa.json")
+    if warm:
+        p.update(WARM, name=p["name"] + " warm")
+    f = DEST / (("filament_sunlu_asa" if sunlu else "filament_bambu_asa") + ("_warm" if warm else "") + ".json")
     f.write_text(json.dumps(p, indent=1), encoding="utf-8")
     return f
 
@@ -127,7 +137,8 @@ def export(name, process, filament, machine, suffix=""):
 if __name__ == "__main__":
     DEST.mkdir(parents=True, exist_ok=True)
     proc = process_file()
-    sunlu = "--sunlu" in sys.argv
-    fil, mach = filament_file(sunlu), machine_file()
-    for n in [a for a in sys.argv[1:] if a != "--sunlu"] or PLATES:
-        export(n, proc, fil, mach, "_sunlu" if sunlu else "")
+    sunlu, warm = "--sunlu" in sys.argv, "--warm" in sys.argv
+    fil, mach = filament_file(sunlu, warm), machine_file()
+    suffix = ("_sunlu" if sunlu else "") + ("_warm" if warm else "")
+    for n in [a for a in sys.argv[1:] if not a.startswith("--")] or PLATES:
+        export(n, proc, fil, mach, suffix)
